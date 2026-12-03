@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Environment variables (SECRETS!)
+.env
+.env.local
+.env.*.local
+
+# Memory databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+bot.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+workspace/uploads/
+
+# Node modules
+node_modules/
+
+# Test data
+test.mp3
+*.mp3
+*.wav
+*.ogg
+
+# Workspace (contains conversation history and user data)
+workspace/

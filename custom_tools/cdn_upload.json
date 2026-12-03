@@ -1,0 +1,19 @@
+{
+  "name": "cdn_upload",
+  "description": "Upload files to Mr Frank CDN. Used when replying to a media file with /cdn command.",
+  "parameters": {
+    "properties": {
+      "custom_name": {
+        "description": "Optional custom name for the uploaded file",
+        "type": "string"
+      },
+      "file_path": {
+        "description": "Path to the file to upload",
+        "type": "string"
+      }
+    },
+    "required": [
+      "file_path"
+    ]
+  }
+}

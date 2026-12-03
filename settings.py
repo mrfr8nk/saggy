@@ -1,0 +1,104 @@
+"""Central settings. Secrets come from the environment / .env ONLY (no hardcoded fallbacks)."""
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT / ".env")
+
+# Everything that must survive restarts lives under DATA_DIR (point it at a persistent disk, e.g. /data on Render).
+DATA_DIR = Path(os.getenv("DATA_DIR") or ROOT).resolve()
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+WORKSPACE_ROOT = DATA_DIR / "workspace"
+CUSTOM_TOOLS_DIR = DATA_DIR / "custom_tools"
+SKILLS_DIR = ROOT / "skills"
+AGENT_DB = DATA_DIR / "agent_memory.db"
+
+BOT_NAME = os.getenv("BOT_NAME", "Tela")
+DEV_NAME = os.getenv("DEV_NAME", "Mr Frank")
+DEV_PORTFOLIO = os.getenv("DEV_PORTFOLIO", "https://mrfrankofc.com/")
+TIMEZONE = os.getenv("TIMEZONE", "Africa/Harare")
+
+def env_list(*names: str) -> list[str]:
+    """Comma/space/newline separated values from the first set variable(s); de-duplicated, order kept."""
+    out: list[str] = []
+    for name in names:
+        for part in (os.getenv(name) or "").replace("\n", ",").replace(" ", ",").split(","):
+            part = part.strip()
+            if part and part not in out:
+                out.append(part)
+    return out
+
+
+# LLM brain (OpenAI-compatible). AGNES_API_KEYS="k1,k2,k3" (AGNES_API_KEY is also accepted).
+AGNES_API_KEYS = env_list("AGNES_API_KEYS", "AGNES_API_KEY")
+AGNES_BASE_URL = os.getenv("AGNES_BASE_URL", "https://apihub.agnes-ai.com/v1")
+AGNES_MODEL = os.getenv("AGNES_MODEL", "agnes-2.5-flash")            # agent brain: tools, reasoning, long context
+# Agnes has no auto-routing (each model is picked by ID), so the bot routes itself: simple chat goes to this cheaper
+# model with no tools and a tiny prompt; anything needing tools/files/web escalates to AGNES_MODEL.
+AGNES_FAST_MODEL = os.getenv("AGNES_FAST_MODEL", "agnes-1.5-flash")
+AGNES_ROUTER = os.getenv("AGNES_ROUTER", "1") == "1"
+
+# Gemini (vision / audio / pdf understanding)
+# Tried in order; a model that is rate limited (429), missing (404) or overloaded (5xx) is skipped for a while.
+# Each model has its own quota, so the chain doubles as 429 backup.
+GEMINI_VISION_MODELS = env_list("GEMINI_VISION_MODELS", "GEMINI_VISION_MODEL") or [
+    "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+GEMINI_VISION_MODEL = GEMINI_VISION_MODELS[0]
+# NOTE: Google applies Gemini limits per Google Cloud *project*, so extra keys only help if they come from different projects.
+GEMINI_API_KEYS = env_list("GEMINI_API_KEYS", "GEMINI_API_KEY")
+
+# Shell sandbox: when the bot runs as root (Docker) commands are dropped to this unprivileged user.
+SANDBOX_UID = int(os.getenv("SANDBOX_UID", "0") or 0)
+SANDBOX_GID = int(os.getenv("SANDBOX_GID", "0") or 0)
+
+# Agent limits
+MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "40"))        # model calls per user turn (builds need more than chat)
+MAX_HISTORY = int(os.getenv("AGENT_MAX_HISTORY", "120"))    # messages reloaded per turn
+MAX_TOOL_CHARS = int(os.getenv("AGENT_MAX_TOOL_CHARS", "6000"))
+MAX_CUSTOM_TOOLS = 50
+MAX_TURN_SECONDS = int(os.getenv("AGENT_MAX_SECONDS", "600"))    # wall-clock budget for one user turn (then it checkpoints; "continue" resumes)
+
+# Model latency: stream responses so a stalled generation is detected after MODEL_IDLE_TIMEOUT seconds of silence
+# (before: one 90 s wait x up to 4 retries = 6+ minutes for a single stuck step). One step may never exceed MODEL_STEP_BUDGET.
+AGENT_STREAM = os.getenv("AGENT_STREAM", "1") == "1"
+MODEL_IDLE_TIMEOUT = int(os.getenv("MODEL_IDLE_TIMEOUT", "35"))
+MODEL_STEP_BUDGET = int(os.getenv("MODEL_STEP_BUDGET", "100"))
+SUBAGENT_MAX = int(os.getenv("SUBAGENT_MAX", "4"))                # parallel sub-agents in one delegate call
+
+# Who is the owner (may use /mode unrestricted). OWNER_IDS="123,456"; falls back to "admins" in config.json.
+def _config_admins() -> list[str]:
+    import json
+    try:
+        return [str(a) for a in json.loads((ROOT / "config.json").read_text()).get("admins", [])]
+    except (OSError, ValueError):
+        return []
+
+# Groups: "mention" (answer when @mentioned / replied to / commanded), "all" (answer every message), "off" (ignore groups)
+GROUP_MODE = os.getenv("GROUP_MODE", "mention").lower()
+BROWSER_IDLE_SECONDS = int(os.getenv("BROWSER_IDLE_SECONDS", "600"))
+MAX_PARALLEL_TOOLS = int(os.getenv("AGENT_PARALLEL_TOOLS", "6"))  # read-only tool calls run concurrently
+
+# Shell engine: one persistent bash session per chat (cd/export/venv survive between calls)
+SHELL_DEFAULT_TIMEOUT = int(os.getenv("SHELL_DEFAULT_TIMEOUT", "60"))
+SHELL_MAX_TIMEOUT = int(os.getenv("SHELL_MAX_TIMEOUT", "900"))
+SHELL_IDLE_SECONDS = int(os.getenv("SHELL_IDLE_SECONDS", "1800"))   # idle sessions are closed
+
+# Background processes (dev servers) and public previews
+BG_MAX_PER_CHAT = int(os.getenv("BG_MAX_PER_CHAT", "5"))
+BG_TTL_SECONDS = int(os.getenv("BG_TTL_SECONDS", "7200"))          # servers are stopped after this long
+TUNNEL_TTL_SECONDS = int(os.getenv("TUNNEL_TTL_SECONDS", "3600"))  # public preview links expire after this long
+MAX_SCHEDULES_PER_CHAT = int(os.getenv("MAX_SCHEDULES_PER_CHAT", "20"))
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # Telegram Bot API download limit
+
+
+def env(name: str, default: str | None = None, required: bool = False) -> str | None:
+    value = os.getenv(name, default)
+    if required and not value:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
+
+
+OWNER_IDS = set(env_list("OWNER_IDS", "OWNER_ID")) | set(_config_admins())
+ALLOWED_GROUPS = set(env_list("ALLOWED_GROUPS"))   # empty = any group the bot is added to
