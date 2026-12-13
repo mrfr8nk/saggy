@@ -110,7 +110,7 @@ def new(name: str, template: str = "static", description: str = "") -> dict:
         return {"error": f"Project '{s}' already exists. Use action='open' to continue it, or choose another name."}
     t = TEMPLATES[template]
     p.mkdir(parents=True, exist_ok=True)
-    for path, content in render(t["files"], name.strip() or s).items():
+    for path, content in render(t["files"], name.strip() or s, t.get("token", "{title}")).items():
         f = p / path
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(content, encoding="utf-8")

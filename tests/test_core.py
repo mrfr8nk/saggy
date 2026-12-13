@@ -180,25 +180,28 @@ def test_commands_import_and_run(chat):
     assert "plan" in basic.tools_cmd(m) and "process" in basic.tools_cmd(m)
 
 
-def test_status_throttles_and_flushes(monkeypatch):
-    import importlib
-    import bot as botmod  # noqa: F401  (imports with the stubs from conftest)
+def test_status_is_sparse_and_final(monkeypatch):
+    import bot as botmod
     sent = []
-
-    class B:
-        def send_message(self, c, t):
-            sent.append(("send", t)); return NS(message_id=1)
-
-        def edit_message_text(self, t, c, m):
-            sent.append(("edit", t))
-
-        def delete_message(self, c, m):
-            sent.append(("del", None))
-
-    monkeypatch.setattr(botmod.Status, "FIRST_DELAY", 0)
-    st = botmod.Status(B(), 1)
-    st("⚙️ one"); st("⚙️ two"); st.set_plan("📋 Plan 0/1\n🔄 a"); st("⚙️ three")
-    time.sleep(1.6)
-    assert sent[0] == ("send", "⚙️ one") and "three" in sent[-1][1] and "Plan 0/1" in sent[-1][1] and len(sent) == 2
+    monkeypatch.setattr(botmod.Status, "FIRST_DELAY", 0.3)
+    monkeypatch.setattr(botmod.Status, "MIN_GAP", 0.5)
+    monkeypatch.setattr(botmod.Status, "HEARTBEAT", 60)
+    monkeypatch.setattr(botmod.Status, "TICK", 0.05)
+    quick = botmod.Status(sent.append)
+    quick("🤔 Thinking…")
+    quick.clear()
+    time.sleep(0.5)
+    assert sent == []                                     # a quick answer never produces a status message
+    st = botmod.Status(sent.append)
+    st("⚙️ one"); st("⚙️ two")
+    time.sleep(0.6)
+    assert len(sent) == 1 and "two" in sent[0] and "Working on it" in sent[0]
+    st.set_plan("📋 Plan 0/1\n🔄 a")
+    time.sleep(0.9)
+    assert len(sent) == 2 and "Plan 0/1" in sent[1]       # a plan change is worth one more message
+    time.sleep(0.6)
+    assert len(sent) == 2                                 # ...but nothing is repeated until the heartbeat
     st.clear()
-    assert sent[-1][0] == "del"
+    n = len(sent)
+    st.set_plan("changed after the answer"); time.sleep(0.3)
+    assert len(sent) == n                                 # nothing is ever sent after clear()

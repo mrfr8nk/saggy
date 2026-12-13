@@ -3,31 +3,31 @@ from agent.workspace import chat_dir
 from context import current_chat_id
 from settings import BOT_NAME
 
-HELP = f"""**{BOT_NAME}**: an AI agent and app builder.
+HELP = f"""**{BOT_NAME}**: an AI agent and app builder, on WhatsApp.
 
 Just talk to me, or send photos, documents, PDFs or voice notes. I plan the work, run code, test it and send you the result.
 
-**Build things:** "build me a landing page for my bakery", "make a Flask API for todos", "create a Telegram bot that ...". I write the code, run it, check it with a screenshot, and give you a live link or a zip.
+**Build things:** "build me a landing page for my bakery", "make a Flask API for todos", "create a WhatsApp bot that ...". I write the code, run it, check it with a screenshot, and give you a live link or a zip.
 
-Commands:
+Send **menu** for a tap-able list of everything below. Commands:
 /help: this message
-/stop: interrupt what I'm doing right now
+/menu: tap-able list of commands
+/stop (or just "stop"): interrupt what I'm doing right now
 /plan: my current checklist
 /projects: your projects
 /ps: running servers and links
 /tasks: reminders and scheduled tasks
 /notes: what I remember about this chat's work
 /mode: owner only: switch between sandboxed and unrestricted access
-/id: show your Telegram id
+/id: show your WhatsApp id
 /reset: forget this chat's conversation (files, projects and notes are kept)
-
-In groups: @mention me or reply to one of my messages. I answer the person who asked and keep it short.
 /tools: my tools   /skills: my skills
-/agent <text>: force the full agent"""
+/agent <text>: force the full agent
+/gemini <text>: chat with Gemini directly"""
 
 
 def start(message):
-    return f"Hi {message.from_user.first_name}! I'm {BOT_NAME}. Send a task, a photo or a file, or /help."
+    return f"Hi {message.from_user.first_name}! I'm {BOT_NAME}. Send a task, a photo, a file or a voice note. Tap *Menu* to see what I can do."
 
 
 def help_cmd(message):
@@ -98,9 +98,9 @@ def skills_cmd(message):
 def id_cmd(message):
     u = message.from_user
     role = "owner" if access.is_owner(u.id) else "regular user"
-    out = f"Your Telegram id: `{u.id}` ({role})\nThis chat id: `{message.chat.id}`"
+    out = f"Your WhatsApp id: `{u.id}` ({role})"
     if not access.is_owner(u.id):
-        out += "\nTo make yourself the owner, put your id in the OWNER_IDS environment variable and restart."
+        out += "\nTo make yourself the owner, put this id in the OWNER_IDS environment variable (digits only, with country code) and restart."
     return out
 
 

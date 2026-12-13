@@ -34,6 +34,28 @@ def _db():
     return db
 
 
+def valid_args(raw) -> str:
+    """Tool-call arguments must be a JSON *object* string or the chat API answers 400 'arguments must be valid JSON' for the
+    whole conversation, forever. A model that gets cut off mid-call produces such strings; replace them with '{}'."""
+    try:
+        if isinstance(raw, str) and isinstance(json.loads(raw or "{}"), dict):
+            return raw or "{}"
+    except ValueError:
+        pass
+    return "{}"
+
+
+def repair(messages: list[dict]) -> list[dict]:
+    """Fix invalid tool-call arguments in-place on copies of the assistant messages (stored history heals itself)."""
+    out = []
+    for m in messages:
+        if m.get("role") == "assistant" and m.get("tool_calls"):
+            calls = [{**tc, "function": {**tc["function"], "arguments": valid_args(tc["function"].get("arguments"))}} for tc in m["tool_calls"]]
+            m = {**m, "tool_calls": calls}
+        out.append(m)
+    return out
+
+
 def sanitize(messages: list[dict]) -> list[dict]:
     """Make a history slice valid for the chat API.
 
@@ -72,7 +94,7 @@ def load(chat_id, limit: int = MAX_HISTORY) -> list[dict]:
             "SELECT message FROM agent_messages WHERE chat_id=? ORDER BY id DESC LIMIT ?",
             (str(chat_id), limit),
         ).fetchall()
-    return sanitize([json.loads(r[0]) for r in reversed(rows)])
+    return sanitize(repair([json.loads(r[0]) for r in reversed(rows)]))
 
 
 def _shrink(m: dict) -> dict:

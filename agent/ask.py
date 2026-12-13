@@ -1,56 +1,75 @@
-"""ask_user: the agent asks a question with tap-able buttons and waits for the answer (confirmations, choices).
+"""ask_user: the agent asks a question with tap-able WhatsApp buttons and waits for the answer (confirmations, choices).
 
-In groups only the person who started the turn (or an owner) can answer, so a bystander can't approve an action.
+Up to 3 options are shown as reply buttons, 4-6 as a pop-up list. The person can also just type the option's text or its
+number. Only the person the question was sent to can answer it.
 """
 import secrets
 import threading
 import time
 
 from agent import access, cancel
-from context import current_chat_id, current_user_id
+from context import current_user_id
 
 _pending: dict[str, dict] = {}
 
 
-def ask(chat_id, question: str, options: list[str], timeout: int = 120) -> dict:
-    from telebot import types
-
-    from tg import get_bot, thread_kwargs
+def ask(chat_id, question: str, options: list[str], timeout: int = 120, details: list[str] | None = None) -> dict:
+    from wa import get_client
 
     options = [str(o)[:40] for o in options][:6]
     token = secrets.token_hex(4)
-    rec = {"event": threading.Event(), "answer": None, "options": options, "asker": current_user_id.get(), "question": question}
+    rec = {"event": threading.Event(), "answer": None, "options": options, "asker": current_user_id.get(), "question": question,
+           "chat": str(chat_id)}
     _pending[token] = rec
-    kb = types.InlineKeyboardMarkup()
-    kb.row(*[types.InlineKeyboardButton(o, callback_data=f"ask:{token}:{i}") for i, o in enumerate(options)])
-    bot = get_bot()
-    msg = bot.send_message(chat_id, f"❓ {question}", reply_markup=kb, **thread_kwargs())
+    wa = get_client()
+    q = f"❓ {question}"
+    try:
+        if len(options) <= 3:
+            wa.send_buttons(chat_id, q, [(f"ask:{token}:{i}", o) for i, o in enumerate(options)])
+        else:
+            wa.send_list(chat_id, q, "Choose", [(f"ask:{token}:{i}", o, (details[i] if details and i < len(details) else "")) for i, o in enumerate(options)])
+    except Exception as e:
+        print(f"[ask] interactive message failed ({e!r}); falling back to text")
+        wa.send_text(chat_id, q + "\n" + "\n".join(f"{i + 1}. {o}" for i, o in enumerate(options)) + "\n(reply with the option or its number)")
     flag, deadline = cancel.flag(chat_id), time.monotonic() + timeout
     while not rec["event"].wait(0.5):
         if flag.is_set() or time.monotonic() > deadline:
             break
     _pending.pop(token, None)
-    answered = rec["answer"] is not None
-    try:
-        bot.edit_message_text(f"❓ {question}\n→ {rec['answer'] if answered else '(no answer)'}", chat_id, msg.message_id)
-    except Exception:
-        pass
-    if answered:
+    if rec["answer"] is not None:
         return {"answer": rec["answer"]}
     return {"answer": None, "timed_out": not flag.is_set(), "note": "No answer. Do NOT proceed with the action; tell the user you are waiting."}
 
 
-def handle_callback(bot, call) -> None:
+def pending_for(chat_id) -> dict | None:
+    return next((r for r in list(_pending.values()) if r["chat"] == str(chat_id)), None)
+
+
+def answer_text(chat_id, text: str) -> bool:
+    """The person typed instead of tapping: accept an exact option (any case) or its number. True if it answered a question."""
+    rec = pending_for(chat_id)
+    if rec is None:
+        return False
+    t = (text or "").strip().lower().rstrip(".!")
+    for i, o in enumerate(rec["options"]):
+        if t == o.lower() or t == str(i + 1):
+            rec["answer"] = o
+            rec["event"].set()
+            return True
+    return False
+
+
+def handle_reply(chat_id, user_id, button_id: str) -> str:
+    """A button / list row was tapped. -> 'ok' | 'expired' | 'not_asker' | 'invalid'."""
     try:
-        _, token, idx = call.data.split(":")
+        _, token, idx = button_id.split(":")
         rec = _pending.get(token)
-        if rec is None:
-            return bot.answer_callback_query(call.id, "This question has expired.")
-        uid = call.from_user.id
-        if rec["asker"] is not None and uid != rec["asker"] and not access.is_owner(uid):
-            return bot.answer_callback_query(call.id, "Only the person who asked me can answer this.", show_alert=True)
+        if rec is None or rec["chat"] != str(chat_id):
+            return "expired"
+        if rec["asker"] is not None and str(user_id) != str(rec["asker"]) and not access.is_owner(user_id):
+            return "not_asker"
         rec["answer"] = rec["options"][int(idx)]
         rec["event"].set()
-        bot.answer_callback_query(call.id, "Got it")
-    except Exception as e:
-        print(f"[ask] callback error: {e!r}")
+        return "ok"
+    except (ValueError, IndexError):
+        return "invalid"

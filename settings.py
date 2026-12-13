@@ -15,9 +15,18 @@ CUSTOM_TOOLS_DIR = DATA_DIR / "custom_tools"
 SKILLS_DIR = ROOT / "skills"
 AGENT_DB = DATA_DIR / "agent_memory.db"
 
-BOT_NAME = os.getenv("BOT_NAME", "Tela")
-DEV_NAME = os.getenv("DEV_NAME", "Mr Frank")
-DEV_PORTFOLIO = os.getenv("DEV_PORTFOLIO", "https://mrfrankofc.com/")
+BOT_NAME = os.getenv("BOT_NAME", "Fundo AI")
+DEV_NAME = os.getenv("DEV_NAME", "Darrell Mucheri")
+DEV_PORTFOLIO = os.getenv("DEV_PORTFOLIO", "https://darrellmucheri.com/")
+# Fundo: lowest plan that may use the agent's heavy tools (shell, projects, previews, browser). FREE/STARTER/BASIC/PRO/PREMIUM
+AGENT_BUILDER_MIN_PLAN = os.getenv("AGENT_BUILDER_MIN_PLAN", "PRO").upper()
+# Fundo: Paynow (EcoCash). Leave empty to disable online payments (use gift codes / /grant instead).
+PAYNOW_ID = os.getenv("PAYNOW_ID", "")
+PAYNOW_KEY = os.getenv("PAYNOW_KEY", "")
+PAYNOW_AUTH_EMAIL = os.getenv("PAYNOW_AUTH_EMAIL", "")
+PAY_ECOCASH_NUMBER = os.getenv("PAY_ECOCASH_NUMBER", "")   # manual payments: where students send money
+PAY_ACCOUNT_NAME = os.getenv("PAY_ACCOUNT_NAME", "")
+BOT_PHONE = os.getenv("BOT_PHONE", "")          # the bot's WhatsApp number (digits), used for invite links
 TIMEZONE = os.getenv("TIMEZONE", "Africa/Harare")
 
 def env_list(*names: str) -> list[str]:
@@ -75,8 +84,6 @@ def _config_admins() -> list[str]:
     except (OSError, ValueError):
         return []
 
-# Groups: "mention" (answer when @mentioned / replied to / commanded), "all" (answer every message), "off" (ignore groups)
-GROUP_MODE = os.getenv("GROUP_MODE", "mention").lower()
 BROWSER_IDLE_SECONDS = int(os.getenv("BROWSER_IDLE_SECONDS", "600"))
 MAX_PARALLEL_TOOLS = int(os.getenv("AGENT_PARALLEL_TOOLS", "6"))  # read-only tool calls run concurrently
 
@@ -90,7 +97,7 @@ BG_MAX_PER_CHAT = int(os.getenv("BG_MAX_PER_CHAT", "5"))
 BG_TTL_SECONDS = int(os.getenv("BG_TTL_SECONDS", "7200"))          # servers are stopped after this long
 TUNNEL_TTL_SECONDS = int(os.getenv("TUNNEL_TTL_SECONDS", "3600"))  # public preview links expire after this long
 MAX_SCHEDULES_PER_CHAT = int(os.getenv("MAX_SCHEDULES_PER_CHAT", "20"))
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # Telegram Bot API download limit
+MAX_UPLOAD_BYTES = int(float(os.getenv("MAX_UPLOAD_MB", "20")) * 1024 * 1024)  # largest file the bot downloads from a user
 
 
 def env(name: str, default: str | None = None, required: bool = False) -> str | None:
@@ -100,5 +107,29 @@ def env(name: str, default: str | None = None, required: bool = False) -> str | 
     return value
 
 
-OWNER_IDS = set(env_list("OWNER_IDS", "OWNER_ID")) | set(_config_admins())
-ALLOWED_GROUPS = set(env_list("ALLOWED_GROUPS"))   # empty = any group the bot is added to
+def norm_id(value) -> str:
+    """WhatsApp phone numbers are compared as digits only ('+263 77 123 4567' == '263771234567').
+    Business-scoped user ids (BSUIDs, e.g. 'US.1349...') are kept as they are."""
+    v = str(value).strip()
+    digits = "".join(ch for ch in v if ch.isdigit())
+    return digits if digits and all(ch.isdigit() or ch in "+ -()" for ch in v) else v
+
+
+# Who is the owner (may use /mode unrestricted): WhatsApp numbers with country code, e.g. OWNER_IDS=263771234567
+OWNER_IDS = {norm_id(x) for x in env_list("OWNER_IDS", "OWNER_ID")} | {norm_id(x) for x in _config_admins()}
+# Optional allow-list. Empty = anyone who messages the number can use the bot.
+ALLOWED_NUMBERS = {norm_id(x) for x in env_list("ALLOWED_NUMBERS")}
+
+# ---- WhatsApp Cloud API (Meta) -------------------------------------------------------------------------------------
+WA_ACCESS_TOKEN = os.getenv("WA_ACCESS_TOKEN", "")            # permanent System User token (whatsapp_business_messaging)
+WA_PHONE_NUMBER_ID = os.getenv("WA_PHONE_NUMBER_ID", "")      # the *ID* of the business phone number, not the number itself
+WA_VERIFY_TOKEN = os.getenv("WA_VERIFY_TOKEN", "")            # any secret string you also type into Meta's webhook settings
+WA_APP_SECRET = os.getenv("WA_APP_SECRET", "")                # App settings > Basic > App secret (signs every webhook call)
+WA_GRAPH_VERSION = os.getenv("WA_GRAPH_VERSION", "v23.0")
+WA_API_BASE = os.getenv("WA_API_BASE", "https://graph.facebook.com")
+WA_ALLOW_UNSIGNED = os.getenv("WA_ALLOW_UNSIGNED", "0") == "1"  # local testing only: accept webhooks without a signature
+WA_MIN_GAP = float(os.getenv("WA_MIN_GAP", "0.8"))            # seconds between messages to the same person (pair rate limit)
+WA_STALE_SECONDS = int(os.getenv("WA_STALE_SECONDS", "900"))  # messages older than this (redelivered after downtime) are ignored; 0 = keep all
+WA_REMINDER_TEMPLATE = os.getenv("WA_REMINDER_TEMPLATE", "")  # approved template with ONE body variable, used outside the 24 h window
+WA_REMINDER_LANG = os.getenv("WA_REMINDER_LANG", "en_US")
+PORT = int(os.getenv("PORT", "8080"))

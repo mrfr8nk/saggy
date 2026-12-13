@@ -9,7 +9,7 @@ import json
 import threading
 
 from context import current_user_id
-from settings import DATA_DIR, OWNER_IDS
+from settings import DATA_DIR, OWNER_IDS, norm_id
 
 _FILE = DATA_DIR / "access.json"
 _lock = threading.Lock()
@@ -17,7 +17,7 @@ _flag: bool | None = None
 
 
 def is_owner(user_id) -> bool:
-    return user_id is not None and str(user_id) in OWNER_IDS
+    return user_id is not None and norm_id(user_id) in OWNER_IDS
 
 
 def enabled() -> bool:

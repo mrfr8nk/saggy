@@ -7,7 +7,6 @@ from types import SimpleNamespace as NS
 import pytest
 
 import bot as botmod
-import tg
 from agent import access, ask, core, state, subagent, tools
 from agent.tools import files, shell
 from context import current_chat_id, current_group, current_thread_id, current_user_id
@@ -132,62 +131,6 @@ def test_context_vars_are_reset_after_turn(monkeypatch, chat):
     assert current_user_id.get() is None and current_group.get() is None and current_thread_id.get() is None
 
 
-# ------------------------------------------------------------------ groups
-def make_bot(username="telabot", bot_id=999):
-    b = object.__new__(botmod.MyBot)
-    import re
-    b.username, b.bot_id, b._mention = username, bot_id, re.compile(rf"@{username}\b", re.I)
-    b.bot = NS(get_chat_member=lambda cid, uid: NS(status="administrator" if uid == 7 else "member"))
-    return b
-
-
-def msg(text, chat_type="supergroup", reply_from=None, uid=5, **kw):
-    rt = NS(from_user=NS(id=reply_from), content_type="text") if reply_from is not None else None
-    return NS(text=text, caption=None, chat=NS(id=-100, type=chat_type, title="Team"), from_user=NS(id=uid, first_name="Ann", username="ann"),
-              reply_to_message=rt, **kw)
-
-
-def test_group_addressing(monkeypatch):
-    b = make_bot()
-    monkeypatch.setattr(botmod, "GROUP_MODE", "mention")
-    monkeypatch.setattr(botmod, "ALLOWED_GROUPS", set())
-    assert b.addressed(msg("hello", "private"), "hello") == (True, "hello")
-    assert b.addressed(msg("what's up everyone"), "what's up everyone")[0] is False
-    assert b.addressed(msg("@TelaBot build a site"), "@TelaBot build a site") == (True, "build a site")
-    assert b.addressed(msg("hey @telabot"), "hey @telabot")[1] == "hey"
-    assert b.addressed(msg("thanks", reply_from=999), "thanks")[0] is True
-    assert b.addressed(msg("thanks", reply_from=1), "thanks")[0] is False
-    assert b.addressed(msg("@telabotter hi"), "@telabotter hi")[0] is False          # different username
-    monkeypatch.setattr(botmod, "GROUP_MODE", "all")
-    assert b.addressed(msg("anything"), "anything")[0] is True
-    monkeypatch.setattr(botmod, "GROUP_MODE", "off")
-    assert b.addressed(msg("@telabot hi"), "@telabot hi")[0] is False
-    monkeypatch.setattr(botmod, "GROUP_MODE", "mention")
-    monkeypatch.setattr(botmod, "ALLOWED_GROUPS", {"-555"})
-    assert b.addressed(msg("@telabot hi"), "@telabot hi")[0] is False               # group not on the allow-list
-
-
-def test_commands_for_other_bots_are_ignored():
-    b = make_bot()
-    assert b.command_is_for_me(msg("/help")) and b.command_is_for_me(msg("/help@TelaBot"))
-    assert not b.command_is_for_me(msg("/help@otherbot"))
-
-
-def test_group_admin_and_labels(monkeypatch, owner_setup):
-    b = make_bot()
-    assert b.is_admin(msg("/reset", uid=7)) and not b.is_admin(msg("/reset", uid=5))
-    assert b.is_admin(msg("/reset", uid=OWNER)) and b.is_admin(msg("/reset", "private", uid=5))
-    assert b.label(msg("x")) == "Ann (@ann)" and b.label(msg("x", "private")) == "Ann"
-    assert b.thread_of(msg("x", is_topic_message=True, message_thread_id=42)) == 42 and b.thread_of(msg("x")) is None
-
-
-def test_thread_kwargs():
-    assert tg.thread_kwargs() == {}
-    t = current_thread_id.set(9)
-    assert tg.thread_kwargs() == {"message_thread_id": 9}
-    current_thread_id.reset(t)
-
-
 # ------------------------------------------------------------------ latency work
 def chunk(content=None, calls=None):
     return NS(choices=[NS(delta=NS(content=content, tool_calls=calls))])
@@ -259,58 +202,85 @@ def test_tool_selection_shrinks_requests():
     assert small < full * 0.75, (small, full)
 
 
-def test_status_waits_then_shows_elapsed(monkeypatch):
-    sent = []
+# ------------------------------------------------------------------ ask_user (WhatsApp buttons)
+class FakeWA:
+    """Records what the bot would send through the WhatsApp client."""
 
-    class B:
-        def send_message(self, c, t, **kw):
-            sent.append(("send", t, kw)); return NS(message_id=1)
+    def __init__(self):
+        self.log = []
 
-        def edit_message_text(self, t, c, m):
-            sent.append(("edit", t))
+    def send_buttons(self, chat, body, buttons, reply_to=None):
+        self.log.append(("buttons", body, buttons)); return "wamid.1"
 
-        def delete_message(self, c, m):
-            sent.append(("del",))
+    def send_list(self, chat, body, button, rows, title=None, reply_to=None):
+        self.log.append(("list", body, rows)); return "wamid.2"
 
-    quick = botmod.Status(B(), 1)
-    quick("🤔 Thinking…")
-    quick.clear()
-    time.sleep(0.2)
-    assert sent == [("del",)] or sent == []                   # a fast answer never flashes a status message
-    monkeypatch.setattr(botmod.Status, "FIRST_DELAY", 0)
-    st = botmod.Status(B(), 1, thread_id=3)
-    st.t0 -= 75
-    st("⚙️ shell: npm install")
-    time.sleep(0.3)
-    assert sent[-1][0] == "send" and "⏱ 1:15" in sent[-1][1] and sent[-1][2] == {"message_thread_id": 3}
-    st.clear()
+    def send_text(self, chat, text, reply_to=None, preview_url=True):
+        self.log.append(("text", text)); return "wamid.3"
 
 
-# ------------------------------------------------------------------ ask_user
-def test_ask_user_buttons(monkeypatch, owner_setup, chat):
-    log = []
-    fake = NS(send_message=lambda c, t, **kw: (log.append(("send", t)), NS(message_id=1))[1],
-              edit_message_text=lambda t, c, m: log.append(("edit", t)),
-              answer_callback_query=lambda cid, text=None, **kw: log.append(("toast", text)))
-    monkeypatch.setattr(tg, "_bot", fake)
-    t = as_user(GUEST)
-    out = {}
+def _run_ask(chat, options, timeout=10):
     import contextvars
+    out = {}
     ctx = contextvars.copy_context()
-    th = threading.Thread(target=lambda: ctx.run(lambda: out.update(ask.ask(chat, "Delete the project?", ["Yes", "No"], timeout=10))))
+    th = threading.Thread(target=lambda: ctx.run(lambda: out.update(ask.ask(chat, "Delete the project?", options, timeout=timeout))))
     th.start()
     time.sleep(0.6)
+    return th, out
+
+
+def test_ask_user_buttons_and_tap(monkeypatch, owner_setup, chat):
+    import wa
+    fake = FakeWA()
+    monkeypatch.setattr(wa, "get_client", lambda: fake)
+    t = as_user(str(GUEST))
+    th, out = _run_ask(chat, ["Yes", "No"])
+    kind, body, buttons = fake.log[0]
+    assert kind == "buttons" and "Delete the project?" in body and [b[1] for b in buttons] == ["Yes", "No"]
     token = next(iter(ask._pending))
-    ask.handle_callback(fake, NS(data=f"ask:{token}:0", id="c1", from_user=NS(id=333)))      # bystander: refused
-    assert th.is_alive() and any("Only the person" in str(x) for x in log)
-    ask.handle_callback(fake, NS(data=f"ask:{token}:1", id="c2", from_user=NS(id=GUEST)))   # the asker: accepted
+    assert ask.handle_reply(chat, "333", f"ask:{token}:0") == "not_asker" and th.is_alive()      # a different person: refused
+    assert ask.handle_reply("other-chat", str(GUEST), f"ask:{token}:0") == "expired"             # another chat: not this question
+    assert ask.handle_reply(chat, str(GUEST), f"ask:{token}:1") == "ok"
     th.join(3)
-    assert out == {"answer": "No"} and any(l[0] == "edit" and "→ No" in l[1] for l in log)
+    assert out == {"answer": "No"}
+    assert ask.handle_reply(chat, str(GUEST), f"ask:{token}:1") == "expired"
     current_user_id.reset(t)
 
 
+def test_ask_user_list_for_many_options_and_typed_answer(monkeypatch, chat):
+    import wa
+    fake = FakeWA()
+    monkeypatch.setattr(wa, "get_client", lambda: fake)
+    th, out = _run_ask(chat, ["A", "B", "C", "D", "E"])
+    assert fake.log[0][0] == "list" and len(fake.log[0][2]) == 5       # more than 3 options -> a list message
+    assert ask.answer_text(chat, "nope") is False and th.is_alive()
+    assert ask.answer_text(chat, " c. ") is True                       # typed option, any case
+    th.join(3)
+    assert out == {"answer": "C"}
+    th, out = _run_ask(chat, ["Yes", "No"])
+    assert ask.answer_text(chat, "2") is True                          # typed number
+    th.join(3)
+    assert out == {"answer": "No"}
+
+
+def test_ask_user_falls_back_to_text(monkeypatch, chat):
+    import wa
+
+    class Broken(FakeWA):
+        def send_buttons(self, *a, **k):
+            raise wa.WAError("boom")
+    fake = Broken()
+    monkeypatch.setattr(wa, "get_client", lambda: fake)
+    th, out = _run_ask(chat, ["Yes", "No"])
+    assert fake.log[0][0] == "text" and "1. Yes" in fake.log[0][1] and "2. No" in fake.log[0][1]
+    ask.answer_text(chat, "yes")
+    th.join(3)
+    assert out == {"answer": "Yes"}
+
+
 def test_ask_user_timeout_means_no(monkeypatch, chat):
-    monkeypatch.setattr(tg, "_bot", NS(send_message=lambda *a, **k: NS(message_id=1), edit_message_text=lambda *a, **k: None))
+    import wa
+    monkeypatch.setattr(wa, "get_client", lambda: FakeWA())
     r = ask.ask(chat, "Proceed?", ["Yes", "No"], timeout=1)
     assert r["answer"] is None and r["timed_out"] and "Do NOT" in r["note"]
 

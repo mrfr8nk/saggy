@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Design tokens: restyle the whole site here. Editorial direction: warm paper, ink, one accent. */
+:root {
+  --canvas: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F3EFE9;
+  --ink: #17140F;
+  --muted: #6B6358;
+  --line: #E4DED5;
+  --brand: #C2410C;
+  --brand-hover: #9A3412;
+  --brand-ink: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0E0D0B;
+    --surface: #171512;
+    --surface-2: #1F1C18;
+    --ink: #F4F0EA;
+    --muted: #A39A8C;
+    --line: #2C2822;
+    --brand: #FB923C;
+    --brand-hover: #FDBA74;
+    --brand-ink: #1A0E05;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --radius-card: 1.25rem;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.65;
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--brand); color: var(--brand-ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

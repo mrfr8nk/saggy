@@ -1,20 +1,40 @@
-# Render Blueprint: a paid Background Worker + persistent disk (Telegram long polling needs an always-on process).
+# Render Blueprint: a paid Web Service (the WhatsApp webhook must be reachable over https) + persistent disk.
+# After deploy your webhook URL is  https://<service>.onrender.com/webhook
 services:
-  - type: worker
-    name: telegram-agent
+  - type: web
+    name: fundo-ai
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: starter
+    healthCheckPath: /healthz
     disk:
       name: agent-data
       mountPath: /data
       sizeGB: 2
     envVars:
-      - key: TELEGRAM_TOKEN
+      - key: WA_ACCESS_TOKEN
+        sync: false
+      - key: WA_PHONE_NUMBER_ID
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        sync: false
+      - key: WA_APP_SECRET
+        sync: false
+      - key: OWNER_IDS             # your WhatsApp number, digits only with country code
         sync: false
       - key: AGNES_API_KEYS        # comma separated: key1,key2,key3
         sync: false
       - key: GEMINI_API_KEYS       # comma separated; only helps if keys are from different Google projects
+        sync: false
+      - key: MONGODB_URI           # optional: keeps students, plans and the library across redeploys
+        sync: false
+      - key: PAY_ECOCASH_NUMBER    # manual payments (proof of payment)
+        sync: false
+      - key: BOT_PHONE             # the bot's WhatsApp number, digits only (for invite links)
+        sync: false
+      - key: PAYNOW_ID             # optional: EcoCash payments
+        sync: false
+      - key: PAYNOW_KEY
         sync: false
       - key: DATA_DIR
         value: /data

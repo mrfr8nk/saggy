@@ -8,9 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ["DATA_DIR"] = tempfile.mkdtemp(prefix="sagentic_test_")
 os.environ.setdefault("AGNES_API_KEYS", "test-key")
+os.environ["WA_MIN_GAP"] = "0"   # no pacing delays in tests
+os.environ["FUNDO_ONBOARDING"] = "0"
+os.environ["AGENT_BUILDER_MIN_PLAN"] = "FREE"   # legacy agent tests run the shell as a plain student; Fundo tests set the real default
 
 # Optional third-party packages that tests never really use
-for name in ("telebot", "telegramify_markdown", "openai"):
+for name in ("openai",):
     try:
         __import__(name)
     except ImportError:
@@ -22,11 +25,6 @@ for name in ("telebot", "telegramify_markdown", "openai"):
                       "APIConnectionError", "APITimeoutError"):
                 setattr(m, n, type(n, (_E,), {}))
             m.OpenAI = lambda **kw: None
-        if name == "telebot":
-            m.TeleBot = lambda *a, **k: types.SimpleNamespace(send_message=lambda *a, **k: None)
-            m.types = types.SimpleNamespace(
-                InlineKeyboardMarkup=lambda: types.SimpleNamespace(row=lambda *b: None),
-                InlineKeyboardButton=lambda text, callback_data=None: (text, callback_data))
         sys.modules[name] = m
 
 try:

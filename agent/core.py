@@ -95,7 +95,7 @@ def _call_model(messages: list[dict], tools: list[dict] | None, model: str | Non
     instead of waiting out a 90 s request timeout several times; a whole step never exceeds MODEL_STEP_BUDGET seconds."""
     pool, last, transient = _get_pool(), None, 0
     t0 = time.monotonic()
-    kwargs = {"model": model or AGNES_MODEL, "messages": messages}
+    kwargs = {"model": model or AGNES_MODEL, "messages": memory.repair(messages)}
     if tools:  # never send an empty tools list / tool_choice to a model that has no tools
         kwargs.update(tools=tools, tool_choice="auto")
     for _ in range(len(pool.keys) * 3 + 3 if patient else len(pool.keys)):
@@ -166,13 +166,18 @@ def _try_fast(query: str, history: list[dict]) -> str | None:
     return text
 
 
+def _is_bad_request(e: Exception) -> bool:
+    t = f"{type(e).__name__} {e}".lower()
+    return "badrequest" in t or "error code: 400" in t or "must be valid json" in t
+
+
 def _as_dict(msg) -> dict:
     """Plain, minimal assistant message (safe to store as JSON and send back to the API)."""
     d = {"role": "assistant", "content": msg.content}
     if msg.tool_calls:
         d["tool_calls"] = [
             {"id": tc.id, "type": "function",
-             "function": {"name": tc.function.name, "arguments": tc.function.arguments or "{}"}}
+             "function": {"name": tc.function.name, "arguments": memory.valid_args(tc.function.arguments)}}
             for tc in msg.tool_calls
         ]
     return d
@@ -274,6 +279,7 @@ def agent(query: str, chat_id, display_name: str | None = None, on_event=None, r
             history = router.compact(history)
             turn_text = new[0]["content"][:4000]
             seen: dict = {}
+            healed = False
             nudges, t0 = 0, time.monotonic()
             try:
                 for _ in range(MAX_STEPS):
@@ -290,7 +296,18 @@ def agent(query: str, chat_id, display_name: str | None = None, on_event=None, r
                     msgs = [{"role": "system", "content": system + ("\n\n" + ctx if ctx else "")}] \
                         + history + router.compact_turn(new)
                     recent = {tc["function"]["name"] for m in (history + new)[-16:] for tc in (m.get("tool_calls") or [])}
-                    msg = _call_model(msgs, schemas_for(turn_text, recent))  # re-read every step: picks up freshly created tools
+                    try:
+                        msg = _call_model(msgs, schemas_for(turn_text, recent))  # re-read every step: picks up freshly created tools
+                    except Exception as e:
+                        if not healed and _is_bad_request(e):
+                            # The stored conversation itself is unacceptable to the API. Drop it (files and notes stay) and
+                            # redo this turn from the user's message, so nobody has to /reset by hand.
+                            print(f"[core] 400 from model, healing chat {chat_id}: {str(e)[:160]}")
+                            healed = True
+                            memory.clear(chat_id)
+                            history, new = [], new[:1]
+                            continue
+                        raise
                     new.append(_as_dict(msg))
                     if not msg.tool_calls:
                         left = state.unfinished() if any(k.startswith('update_plan') for k in seen) else []  # only plans made this turn

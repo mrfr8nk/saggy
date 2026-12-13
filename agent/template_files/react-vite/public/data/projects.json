@@ -1,0 +1,34 @@
+[
+  {
+    "id": "p1",
+    "title": "Harvest Bakery",
+    "kind": "Brand + website",
+    "year": "2026",
+    "blurb": "Online ordering for a neighbourhood bakery.",
+    "hue": 24
+  },
+  {
+    "id": "p2",
+    "title": "Northline Clinic",
+    "kind": "Web app",
+    "year": "2026",
+    "blurb": "Appointment booking with SMS reminders.",
+    "hue": 168
+  },
+  {
+    "id": "p3",
+    "title": "Kudzi Studio",
+    "kind": "Portfolio",
+    "year": "2025",
+    "blurb": "A photographer's gallery that loads fast on mobile data.",
+    "hue": 262
+  },
+  {
+    "id": "p4",
+    "title": "Ledgerly",
+    "kind": "Dashboard",
+    "year": "2025",
+    "blurb": "Cashflow insights for small shops.",
+    "hue": 205
+  }
+]

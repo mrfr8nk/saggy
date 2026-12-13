@@ -1,0 +1,1568 @@
+{
+ "ZIMSEC": {
+  "O-Level": {
+   "Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Non-Calculator (Short Answer & Structured)",
+     "duration": "2h 30min",
+     "marks": 100
+    },
+    {
+     "name": "Paper 2",
+     "type": "Calculator (Structured & Problem Solving)",
+     "duration": "2h 30min",
+     "marks": 100
+    }
+   ],
+   "English Language": [
+    {
+     "name": "Paper 1",
+     "type": "Reading & Comprehension",
+     "duration": "1h 30min",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Writing",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Physics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "Chemistry": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "Biology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "Combined Science": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "History": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Geography": [
+    {
+     "name": "Paper 1",
+     "type": "Physical Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Human Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Commerce": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Principles of Accounts": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Problem Solving",
+     "duration": "2h",
+     "marks": 100
+    }
+   ],
+   "Computer Science": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Fundamentals",
+     "duration": "1h 30min",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Algorithms",
+     "duration": "1h 30min",
+     "marks": 80
+    }
+   ],
+   "Agriculture": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 45min",
+     "marks": 60
+    }
+   ],
+   "Food & Nutrition": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Shona": [
+    {
+     "name": "Paper 1",
+     "type": "Comprehension & Language Use",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Literature",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Ndebele": [
+    {
+     "name": "Paper 1",
+     "type": "Comprehension & Language Use",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Literature",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Economics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Data Response",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Business Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Technical Graphics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Short Answer",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Drawing & Structured",
+     "duration": "2h 30min",
+     "marks": 80
+    }
+   ],
+   "Fashion & Fabrics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Wood Technology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Metal Technology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Religious & Moral Education": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Music": [
+    {
+     "name": "Paper 1",
+     "type": "Listening & Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & History",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Physical Education": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Health",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Sport Science",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Home Economics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "French": [
+    {
+     "name": "Paper 1",
+     "type": "Listening & Reading",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Writing & Composition",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Environmental Science": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Heritage Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Short Answer",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Essay",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ]
+  },
+  "A-Level": {
+   "Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Pure Mathematics 1 (No MCQ — full structured)",
+     "duration": "3h",
+     "marks": 120
+    },
+    {
+     "name": "Paper 2",
+     "type": "Pure Mathematics 2 / Applied (No MCQ — full structured)",
+     "duration": "3h",
+     "marks": 120
+    }
+   ],
+   "Further Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Pure Mathematics (No MCQ — full structured)",
+     "duration": "3h",
+     "marks": 120
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Mathematics (No MCQ — full structured)",
+     "duration": "3h",
+     "marks": 120
+    }
+   ],
+   "Physics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 3",
+     "type": "A2 Theory & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Chemistry": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "A2 Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "Biology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "A2 Theory & Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ],
+   "Economics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Data Response & Essays",
+     "duration": "2h 30min",
+     "marks": 100
+    }
+   ],
+   "Accounting": [
+    {
+     "name": "Paper 1",
+     "type": "Structured Financial Accounting",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Management Accounting & Analysis",
+     "duration": "2h 30min",
+     "marks": 100
+    }
+   ],
+   "History": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based (World History)",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (World History)",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "Essay (African History)",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Geography": [
+    {
+     "name": "Paper 1",
+     "type": "Physical Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Human Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 3",
+     "type": "Applied Geography",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Computer Science": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Fundamentals",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Algorithms & Data Structures",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "Programming & Problem Solving",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "English Literature": [
+    {
+     "name": "Paper 1",
+     "type": "Poetry & Prose Analysis",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Drama & Unseen",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Business Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Data Response & Essay",
+     "duration": "2h 30min",
+     "marks": 100
+    }
+   ],
+   "Agriculture": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory & Structured",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "A2 Applied Agriculture",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Shona": [
+    {
+     "name": "Paper 1",
+     "type": "Language & Comprehension",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Literature & Composition",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Ndebele": [
+    {
+     "name": "Paper 1",
+     "type": "Language & Comprehension",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Literature & Composition",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Sociology": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Law": [
+    {
+     "name": "Paper 1",
+     "type": "Structured (General Principles)",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (Applied Law)",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Psychology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (Applied Psychology)",
+     "duration": "2h 30min",
+     "marks": 100
+    }
+   ],
+   "Religious Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Music": [
+    {
+     "name": "Paper 1",
+     "type": "Listening & Analysis",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory, History & Composition",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Fine Art": [
+    {
+     "name": "Paper 1",
+     "type": "Art History & Appreciation",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Critical Analysis & Studio Practice",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Fashion & Fabrics": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Design",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Technology & Structured",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Physical Education": [
+    {
+     "name": "Paper 1",
+     "type": "Sport Science & Theory",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Sport & Health",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Environmental Science": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Theory & Structured",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "French": [
+    {
+     "name": "Paper 1",
+     "type": "Listening, Reading & Directed Writing",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay & Translation",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Media Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Textual Analysis & Theory",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (Media Industries & Audiences)",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Mass Communication": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay & Analysis",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Insurance": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Case Study",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Travel & Tourism": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay & Case Study",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Financial Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay & Applied Finance",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Home Management": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Management & Design",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Heritage Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay & Analysis",
+     "duration": "2h",
+     "marks": 80
+    }
+   ]
+  },
+  "Primary": {
+   "Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "MCQ & Short Answer",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured Problems",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "English": [
+    {
+     "name": "Paper 1",
+     "type": "Comprehension & Grammar",
+     "duration": "1h",
+     "marks": 50
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Writing",
+     "duration": "1h",
+     "marks": 50
+    }
+   ],
+   "Science & Technology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Social Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Shona": [
+    {
+     "name": "Paper 1",
+     "type": "Comprehension & Language Use",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Oral Preparation",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Ndebele": [
+    {
+     "name": "Paper 1",
+     "type": "Comprehension & Language Use",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Composition & Oral Preparation",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Heritage Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Religious & Moral Education": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Short Answer",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Environmental Science": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ],
+   "Creative & Practical Arts": [
+    {
+     "name": "Paper 1",
+     "type": "Theory & Appreciation",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied & Structured",
+     "duration": "1h",
+     "marks": 40
+    }
+   ]
+  }
+ },
+ "Cambridge": {
+  "O-Level": {
+   "Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Non-Calculator (Core & Extended)",
+     "duration": "1h",
+     "marks": 56
+    },
+    {
+     "name": "Paper 2",
+     "type": "Calculator (Extended)",
+     "duration": "2h",
+     "marks": 104
+    }
+   ],
+   "English Language": [
+    {
+     "name": "Paper 1",
+     "type": "Reading",
+     "duration": "1h 45min",
+     "marks": 50
+    },
+    {
+     "name": "Paper 2",
+     "type": "Directed Writing & Composition",
+     "duration": "1h 45min",
+     "marks": 50
+    }
+   ],
+   "Physics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "45min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Core Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "Extended Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    }
+   ],
+   "Chemistry": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "45min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Core Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "Extended Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    }
+   ],
+   "Biology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "45min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Core Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "Extended Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    }
+   ],
+   "History": [
+    {
+     "name": "Paper 1",
+     "type": "Core Structured & Sources",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Depth Study",
+     "duration": "1h 45min",
+     "marks": 50
+    }
+   ],
+   "Geography": [
+    {
+     "name": "Paper 1",
+     "type": "Geographical Themes",
+     "duration": "1h 45min",
+     "marks": 75
+    },
+    {
+     "name": "Paper 2",
+     "type": "Geographical Skills & Fieldwork",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Commerce": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Computer Science": [
+    {
+     "name": "Paper 1",
+     "type": "Theory Fundamentals",
+     "duration": "1h 45min",
+     "marks": 75
+    },
+    {
+     "name": "Paper 2",
+     "type": "Problem Solving & Programming",
+     "duration": "1h 45min",
+     "marks": 75
+    }
+   ],
+   "Economics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "45min",
+     "marks": 30
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured (Data Response)",
+     "duration": "2h 15min",
+     "marks": 90
+    }
+   ],
+   "Business Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Short Answer",
+     "duration": "1h 30min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured & Case Study",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Accounting": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "1h",
+     "marks": 30
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 45min",
+     "marks": 90
+    }
+   ],
+   "Sociology": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Religious Studies": [
+    {
+     "name": "Paper 1",
+     "type": "Source-Based & Structured",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "French": [
+    {
+     "name": "Paper 1",
+     "type": "Listening & Reading",
+     "duration": "1h 30min",
+     "marks": 50
+    },
+    {
+     "name": "Paper 2",
+     "type": "Writing & Directed Tasks",
+     "duration": "1h",
+     "marks": 50
+    }
+   ],
+   "Environmental Management": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice",
+     "duration": "45min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured",
+     "duration": "1h 45min",
+     "marks": 80
+    }
+   ]
+  },
+  "A-Level": {
+   "Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Pure Mathematics 1",
+     "duration": "2h",
+     "marks": 75
+    },
+    {
+     "name": "Paper 2",
+     "type": "Pure Mathematics 2",
+     "duration": "2h",
+     "marks": 75
+    },
+    {
+     "name": "Paper 3",
+     "type": "Mechanics / Probability & Statistics",
+     "duration": "2h",
+     "marks": 75
+    }
+   ],
+   "Physics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice (AS)",
+     "duration": "1h 15min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Structured",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "A2 Structured",
+     "duration": "2h",
+     "marks": 100
+    }
+   ],
+   "Chemistry": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice (AS)",
+     "duration": "1h 15min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "A2 Theory",
+     "duration": "2h",
+     "marks": 100
+    }
+   ],
+   "Biology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice (AS)",
+     "duration": "1h 15min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "AS Theory",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "A2 Theory",
+     "duration": "2h",
+     "marks": 100
+    }
+   ],
+   "History": [
+    {
+     "name": "Paper 1",
+     "type": "Structured (Sources)",
+     "duration": "1h 15min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (Themes in History)",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 4",
+     "type": "Essay (Depth Study)",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Geography": [
+    {
+     "name": "Paper 1",
+     "type": "Core Physical Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Core Human Geography",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 3",
+     "type": "Advanced Physical & Human",
+     "duration": "1h 30min",
+     "marks": 60
+    }
+   ],
+   "Economics": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice (AS)",
+     "duration": "1h",
+     "marks": 30
+    },
+    {
+     "name": "Paper 2",
+     "type": "Data Response & Essay (AS)",
+     "duration": "2h",
+     "marks": 70
+    },
+    {
+     "name": "Paper 4",
+     "type": "Data Response & Essay (A2)",
+     "duration": "2h",
+     "marks": 70
+    }
+   ],
+   "Computer Science": [
+    {
+     "name": "Paper 1",
+     "type": "Theory (AS)",
+     "duration": "1h 30min",
+     "marks": 75
+    },
+    {
+     "name": "Paper 2",
+     "type": "Problem Solving (AS)",
+     "duration": "1h 30min",
+     "marks": 75
+    },
+    {
+     "name": "Paper 3",
+     "type": "Advanced Theory (A2)",
+     "duration": "1h 30min",
+     "marks": 75
+    }
+   ],
+   "Business": [
+    {
+     "name": "Paper 1",
+     "type": "Short Answer & Essay (AS)",
+     "duration": "1h 15min",
+     "marks": 40
+    },
+    {
+     "name": "Paper 2",
+     "type": "Data Response & Essay (AS)",
+     "duration": "1h 15min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 3",
+     "type": "Case Study (A2)",
+     "duration": "3h",
+     "marks": 100
+    }
+   ],
+   "Accounting": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice (AS)",
+     "duration": "1h",
+     "marks": 30
+    },
+    {
+     "name": "Paper 2",
+     "type": "Structured (AS)",
+     "duration": "1h 30min",
+     "marks": 90
+    },
+    {
+     "name": "Paper 3",
+     "type": "Structured (A2)",
+     "duration": "3h",
+     "marks": 150
+    }
+   ],
+   "Sociology": [
+    {
+     "name": "Paper 1",
+     "type": "AS Theory",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "A2 Essay",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Psychology": [
+    {
+     "name": "Paper 1",
+     "type": "Multiple Choice & Structured (AS)",
+     "duration": "1h 30min",
+     "marks": 50
+    },
+    {
+     "name": "Paper 2",
+     "type": "Essay (AS)",
+     "duration": "1h 30min",
+     "marks": 50
+    },
+    {
+     "name": "Paper 3",
+     "type": "Essay & Research Methods (A2)",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Law": [
+    {
+     "name": "Paper 1",
+     "type": "General Principles (AS)",
+     "duration": "1h 30min",
+     "marks": 60
+    },
+    {
+     "name": "Paper 2",
+     "type": "Applied Law (A2)",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "English Literature": [
+    {
+     "name": "Paper 1",
+     "type": "Poetry & Prose",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 2",
+     "type": "Drama",
+     "duration": "2h",
+     "marks": 80
+    },
+    {
+     "name": "Paper 3",
+     "type": "Unseen Texts",
+     "duration": "2h",
+     "marks": 80
+    }
+   ],
+   "Further Mathematics": [
+    {
+     "name": "Paper 1",
+     "type": "Further Pure 1",
+     "duration": "2h",
+     "marks": 75
+    },
+    {
+     "name": "Paper 2",
+     "type": "Further Pure 2",
+     "duration": "2h",
+     "marks": 75
+    },
+    {
+     "name": "Paper 3",
+     "type": "Further Applied",
+     "duration": "2h",
+     "marks": 75
+    }
+   ]
+  }
+ }
+}

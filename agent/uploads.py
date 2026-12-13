@@ -1,4 +1,5 @@
-"""Turn Telegram uploads into text the agent can work with (saves the file, runs Gemini where useful)."""
+"""Turn WhatsApp uploads into text the agent can work with (saves the file, runs Gemini where useful)."""
+import mimetypes
 import re
 import time
 import uuid
@@ -7,9 +8,12 @@ from pathlib import Path
 from agent import vision
 from agent.workspace import chat_dir, rel, share
 from settings import MAX_UPLOAD_BYTES
-from tg import get_bot
 
-MEDIA_TYPES = ["photo", "document", "voice", "audio", "video", "video_note"]
+MEDIA_TYPES = ["image", "document", "audio", "video", "sticker"]   # WhatsApp message types that carry a file
+
+_DEFAULT_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "audio/ogg": ".ogg", "audio/mpeg": ".mp3",
+                "audio/mp4": ".m4a", "audio/aac": ".aac", "audio/amr": ".amr", "video/mp4": ".mp4", "video/3gpp": ".3gp",
+                "application/pdf": ".pdf"}
 
 
 def _safe_name(name: str) -> str:
@@ -17,38 +21,41 @@ def _safe_name(name: str) -> str:
     return name[:80]
 
 
-def _describe(message):
-    """-> (kind, file_id, file_size, filename, mime)"""
-    ct = message.content_type
-    if ct == "photo":
-        p = message.photo[-1]  # largest size
-        return "photo", p.file_id, p.file_size, f"photo_{int(time.time())}_{uuid.uuid4().hex[:4]}.jpg", "image/jpeg"
-    obj = getattr(message, ct)
-    default = {"voice": "voice.ogg", "video_note": "video_note.mp4", "video": "video.mp4", "audio": "audio.mp3"}.get(ct, "file")
-    name = getattr(obj, "file_name", None) or default
-    return ct, obj.file_id, getattr(obj, "file_size", None), name, getattr(obj, "mime_type", None)
+def _describe(media: dict):
+    """-> (kind, media_id, filename, mime). `media` is the dict the webhook parser builds: {kind, id, mime, filename, caption}."""
+    kind, mime = media.get("kind") or "document", (media.get("mime") or "").strip()
+    name = media.get("filename")
+    if not name:
+        ext = _DEFAULT_EXT.get(mime) or (mimetypes.guess_extension(mime) if mime else None) or ""
+        base = {"image": "photo", "voice": "voice", "audio": "audio", "video": "video", "sticker": "sticker"}.get(kind, "file")
+        name = f"{base}_{int(time.time())}_{uuid.uuid4().hex[:4]}{ext}"
+    return kind, media.get("id"), name, mime or None
 
 
-def ingest(message) -> str | None:
-    """Download the media on `message` and return a text block describing it (None if no media)."""
-    if message.content_type not in MEDIA_TYPES:
+def ingest(media: dict | None) -> str | None:
+    """Download the media described by `media` and return a text block describing it (None if there is none)."""
+    if not media or not media.get("id"):
         return None
-    kind, file_id, size, name, mime = _describe(message)
-    if size and size > MAX_UPLOAD_BYTES:
-        return f"[User sent a {kind} ({size // 1024 // 1024} MB) but Telegram bots can only download files up to 20 MB, so it could not be read. Tell the user.]"
+    from wa import WAError, get_client
 
-    bot = get_bot()
+    kind, media_id, name, mime = _describe(media)
     try:
-        data = bot.download_file(bot.get_file(file_id).file_path)
+        data, got_mime = get_client().download_media(media_id, MAX_UPLOAD_BYTES)
+    except WAError as e:
+        if e.code == -1:
+            return (f"[User sent a {kind} that is over the {MAX_UPLOAD_BYTES // 1024 // 1024} MB limit, so it could not be read. "
+                    f"Tell the user to send a smaller file.]")
+        return f"[User sent a {kind} but downloading it failed: {e}]"
     except Exception as e:
         return f"[User sent a {kind} but downloading it failed: {e}]"
+    mime = mime or got_mime or None
 
     dest = chat_dir() / "uploads" / f"{int(time.time())}_{_safe_name(name)}"
     dest.write_bytes(data)
     share(dest)
     mime = mime or vision.guess_mime(dest)
     info = f"[User uploaded {kind}: {rel(dest)} ({mime}, {len(data) // 1024} KB)]"
-    caption = (message.caption or "").strip()
+    caption = (media.get("caption") or "").strip()
 
     if mime.startswith("image/"):
         try:
@@ -56,7 +63,7 @@ def ingest(message) -> str | None:
         except Exception as e:
             analysis = f"(automatic Gemini analysis failed: {e}; try analyze_file later)"
         info += f"\n[Gemini image analysis{' for the caption question' if caption else ''}]\n{analysis}"
-    elif kind in ("voice", "audio", "video_note") or mime.startswith("audio/"):
+    elif kind in ("voice", "audio") or mime.startswith("audio/"):
         try:
             transcript = vision.analyze(dest)
             info += f"\n[Transcript]\n{transcript}"

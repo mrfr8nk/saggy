@@ -39,7 +39,9 @@ def is_simple(query: str, history: list[dict]) -> bool:
 
 def short_prompt() -> str:
     now = datetime.now(ZoneInfo(TIMEZONE)).strftime("%A %Y-%m-%d %H:%M")
-    return (f"You are {BOT_NAME}, an assistant in Telegram. Be strict and short; lead with the answer; reply in the user's language. "
+    from context import current_chat_id
+    from fundo import persona
+    return (persona.IDENTITY.split("\n")[0] + " " + persona.profile_block(current_chat_id.get()) + f" You are {BOT_NAME}, an assistant in WhatsApp. Be strict and short; lead with the answer; reply in the user's language. "
             f"Now: {now}. You have NO tools. If the request needs web search, up-to-date facts, files, uploads, code execution, "
             f"images, or any real action, reply with exactly {ESCALATE} and nothing else.")
 

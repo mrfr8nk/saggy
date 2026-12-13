@@ -6,7 +6,7 @@ description: Playbook for building and shipping apps, websites, APIs and bots en
 # Builder playbook
 
 ## 0. Understand (max one question)
-Decide: what is it, who uses it, which stack. Defaults: site/landing/portfolio/tool UI -> `static`; needs a database or accounts -> `flask` or `fastapi`; Node requested -> `express`; Telegram bot -> `telegram-bot`; script/utility -> `cli`. State your assumptions in one line and go.
+Decide: what is it, who uses it, which stack. Defaults: site/landing/portfolio/tool UI -> `static`; needs a database or accounts -> `flask` or `fastapi`; Node requested -> `express`; Telegram bot -> `telegram-bot`; WhatsApp bot -> `whatsapp-bot`; script/utility -> `cli`. State your assumptions in one line and go.
 
 ## 1. Plan
 `update_plan` with 4-7 steps: scaffold, core feature(s), polish/UX, tests/check, run + visual check, deliver.
@@ -38,6 +38,9 @@ Decide: what is it, who uses it, which stack. Defaults: site/landing/portfolio/t
 
 ## Iterating on feedback
 `project(open)` -> read the relevant files (grep first) -> small edits -> check -> screenshot -> snapshot. Don't rebuild from scratch unless asked.
+
+## Front-end / design work
+For any site or UI: load skills `web-design` (art direction + tokens), `react-vite` (modern stack; `project(new, template=react-vite)`) and `design-review` (`preview(action=review)` loop) before building; add `react-bits` for animated components/backgrounds.
 
 ## Pitfalls
 - Servers on 127.0.0.1 + `$PORT` only. Don't start servers inside `shell`.

@@ -289,11 +289,104 @@ if __name__ == "__main__":
         "run": None,
         "test": "python3 -m py_compile bot.py",
     },
+    "whatsapp-bot": {
+        "description": "WhatsApp bot scaffold (official Cloud API, Flask webhook): signature check, echo reply, .env config. Needs a Meta developer app (token, phone number id, verify token, app secret) and a public https URL for the webhook.",
+        "files": {
+            "app.py": '''import hashlib
+import hmac
+import os
+
+import requests
+from dotenv import load_dotenv
+from flask import Flask, request
+
+load_dotenv()
+app = Flask(__name__)
+
+TOKEN = os.environ.get("WA_ACCESS_TOKEN", "")
+PHONE_ID = os.environ.get("WA_PHONE_NUMBER_ID", "")
+VERIFY_TOKEN = os.environ.get("WA_VERIFY_TOKEN", "")
+APP_SECRET = os.environ.get("WA_APP_SECRET", "")
+API = f"https://graph.facebook.com/{os.environ.get('WA_GRAPH_VERSION', 'v23.0')}/{PHONE_ID}/messages"
+
+
+def send_text(to: str, body: str) -> None:
+    requests.post(API, headers={"Authorization": f"Bearer {TOKEN}"}, timeout=30, json={
+        "messaging_product": "whatsapp", "to": to, "type": "text", "text": {"body": body[:4096]}})
+
+
+def signature_ok(raw: bytes, header: str | None) -> bool:
+    if not APP_SECRET or not header or not header.startswith("sha256="):
+        return False
+    expected = hmac.new(APP_SECRET.encode(), raw, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header[7:])
+
+
+@app.get("/")
+def health():
+    return "ok"
+
+
+@app.get("/webhook")  # Meta calls this once when you save the webhook URL
+def verify():
+    if request.args.get("hub.mode") == "subscribe" and request.args.get("hub.verify_token") == VERIFY_TOKEN:
+        return request.args.get("hub.challenge", ""), 200
+    return "forbidden", 403
+
+
+@app.post("/webhook")  # every incoming message
+def receive():
+    raw = request.get_data()
+    if not signature_ok(raw, request.headers.get("X-Hub-Signature-256")):
+        return "bad signature", 403
+    for entry in (request.get_json(silent=True) or {}).get("entry", []):
+        for change in entry.get("changes", []):
+            for msg in change.get("value", {}).get("messages", []):
+                if msg.get("type") == "text":
+                    send_text(msg["from"], "You said: " + msg["text"]["body"])
+    return "ok", 200
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "5000")))
+''',
+            ".env.example": "WA_ACCESS_TOKEN=\nWA_PHONE_NUMBER_ID=\nWA_VERIFY_TOKEN=choose-any-secret\nWA_APP_SECRET=\n",
+            "requirements.txt": "flask\nrequests\npython-dotenv\ngunicorn\n",
+            ".gitignore": ".env\n__pycache__/\n",
+        },
+        "install": "pip install --user -q -r requirements.txt",
+        "run": None,
+        "test": "python3 -m py_compile app.py",
+    },
 }
 
 
-def render(files: dict, title: str) -> dict:
-    return {path: content.replace("{title}", title) if "{title}" in content else content for path, content in files.items()}
+# ---- templates stored as real files on disk (agent/template_files/<name>/): safer than giant Python strings ----
+from pathlib import Path as _Path
+
+_DISK = _Path(__file__).parent / "template_files"
+
+
+def _load_dir(name: str) -> dict:
+    root = _DISK / name
+    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+if (_DISK / "react-vite").is_dir():
+    TEMPLATES["react-vite"] = {
+        "description": "Modern React: Vite + React 19 + TypeScript + Tailwind v4 + TanStack Router/Query + motion, with a designed editorial "
+                       "starter (tokens, Button/Reveal primitives, Home/About/Contact/404). Needs npm install (network).",
+        "files": _load_dir("react-vite"), "token": "__TITLE__",
+        "install": "npm install --no-audit --no-fund",
+        "run": "npm run dev -- --port {PORT} --strictPort",
+        "test": "npm run check",
+    }
+
+
+def render(files: dict, title: str, token: str = "{title}") -> dict:
+    if token != "{title}":  # template with code that contains literal braces: keep the title safe inside TS/JSON strings
+        title = title.replace("\\", "").replace('"', "'").replace("<", "").replace(">", "")
+    return {path: content.replace(token, title) if token in content else content for path, content in files.items()}
 
 
 DEPLOY = {

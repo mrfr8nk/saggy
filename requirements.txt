@@ -1,8 +1,6 @@
-# Telegram and AI
+# WhatsApp Cloud API (plain HTTPS via requests; the webhook is Flask) and AI
 python-dotenv
 requests
-pytelegrambotapi
-telegramify-markdown
 openai
 google-genai
 
@@ -99,3 +97,4 @@ pytest
 pytest-asyncio
 
 playwright
+matplotlib

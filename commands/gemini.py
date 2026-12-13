@@ -23,7 +23,7 @@ DB_PATH = str(DATA_DIR / "gemini_memory.db")
 MAX_HISTORY = 30
 
 SYSTEM_INSTRUCTION = """
-You are a helpful, intelligent AI assistant inside a Telegram bot.
+You are a helpful, intelligent AI assistant inside a WhatsApp chat.
 
 PERSONALITY:
 - Friendly, natural, and conversational.

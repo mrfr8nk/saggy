@@ -4,7 +4,7 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 DEBIAN_FRONTEND=noninteractive
 
 # CLI tools the agent (and the pdf skill) use. Render's native Python runtime can't apt-get these.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ffmpeg git curl ca-certificates poppler-utils qpdf tesseract-ocr imagemagick jq zip unzip nodejs npm ripgrep \
+        ffmpeg git curl ca-certificates poppler-utils qpdf tesseract-ocr imagemagick jq zip unzip nodejs npm ripgrep fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg \
@@ -32,4 +32,6 @@ COPY . .
 ENV DATA_DIR=/data SANDBOX_UID=1001 SANDBOX_GID=1001 AUTO_SETUP_TOOLS=0
 RUN mkdir -p /data
 
-CMD ["python", "bot.py"]
+# One worker on purpose: chat sessions, shells, browsers and the scheduler live in this process. Threads give the concurrency.
+EXPOSE 8080
+CMD ["sh", "-c", "exec gunicorn -w 1 --threads 32 --timeout 120 -b 0.0.0.0:${PORT:-8080} 'bot:create_app()'"]
