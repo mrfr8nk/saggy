@@ -36,5 +36,9 @@ services:
         sync: false
       - key: PAYNOW_KEY
         sync: false
+      - key: ADMIN_USERNAME         # admin dashboard login (defaults to "admin" if unset)
+        sync: false
+      - key: ADMIN_PASSWORD          # required for the /admin dashboard
+        sync: false
       - key: DATA_DIR
         value: /data
