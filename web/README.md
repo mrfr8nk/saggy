@@ -20,7 +20,7 @@ web/
 
 ## Run it
 * **With the bot (default):** nothing to do. `gunicorn 'bot:create_app()'` serves the site at `/` and the webhook at `/webhook`. `FUNDO_WEB=0` turns the site off.
-* **Website only (no WhatsApp credentials):** `python -m web.app` (dev) or `gunicorn -w 1 --threads 16 'web.app:create_app()'`.
+* **Website only (no WhatsApp credentials):** `python -m web.app` (dev) or `gunicorn -w 1 --threads 16 'web.app:create_app()'`. **Deploy just this site on Render:** `web/Dockerfile` + `render-web.yaml` (Blueprint → `mrfr8nk/Sagentic`, branch `main`, file `render-web.yaml`; set `AGNES_API_KEYS`, `ADMIN_PASSWORD`, and `DATA_DIR=/data` on the attached disk; the site serves at `/`, health check at `/healthz`).
 
 Set `AGNES_API_KEYS` (and `GEMINI_API_KEYS` for images/voice), `ADMIN_PASSWORD`, optionally `MONGODB_URI`, `CDN_API_KEY`, `PAYNOW_*`, `PAY_*`. See `.env.example`.
 

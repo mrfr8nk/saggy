@@ -1,0 +1,32 @@
+# Render Blueprint: deploy ONLY the Fundo AI website (web/ app), NOT the WhatsApp bot.
+# Uses web/Dockerfile, which runs:  gunicorn -w 1 --threads 16 'web.app:create_app()'
+# Create in Render: New -> Blueprint -> pick this repo -> choose file "render-web.yaml".
+services:
+  - type: web
+    name: fundo-web
+    runtime: docker
+    dockerfilePath: ./web/Dockerfile
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: web-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: AGNES_API_KEYS        # required for the AI (chat, project PDF, notebook, exam, quiz)
+        sync: false
+      - key: GEMINI_API_KEYS       # image/voice generation
+        sync: false
+      - key: MONGODB_URI           # optional: shared DB with the bot (same accounts/credits/library)
+        sync: false
+      - key: ADMIN_USERNAME        # defaults to "admin" if unset
+        sync: false
+      - key: ADMIN_PASSWORD         # required for the /admin dashboard
+        sync: false
+      - key: PAYNOW_ID             # optional, Paynow/EcoCash checkout
+        sync: false
+      - key: PAYNOW_KEY
+        sync: false
+      - key: DATA_DIR
+        value: /data              # persistent disk
+        sync: true
