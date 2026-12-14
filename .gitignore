@@ -5,3 +5,9 @@ workspace/*
 custom_tools/*
 !custom_tools/.gitkeep
 __pycache__/
+web/client/nodeenv/
+screenshots/
+run_screenshots.py
+shot.py
+__pycache__/
+*.pyc

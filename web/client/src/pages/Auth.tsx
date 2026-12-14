@@ -4,7 +4,7 @@ import { queryParam } from "../lib/router";
 import { useApp } from "../lib/store";
 import type { User } from "../lib/types";
 import { Mascot } from "../ui/Brand";
-import { Alert, Button, Field, Select } from "../ui/kit";
+import { Alert, ArcTitle, Button, Field, Select } from "../ui/kit";
 import { PublicLayout } from "./Public";
 
 export function SchoolInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -15,7 +15,7 @@ export function SchoolInput({ value, onChange }: { value: string; onChange: (v: 
 }
 function AuthFrame({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return <PublicLayout><div className="auth-wrap"><div className="auth-side"><div style={{ textAlign: "center", maxWidth: 380 }}><Mascot size={300} /><h2 style={{ marginTop: 18 }}>Learn • Create • Build • Excel</h2><p style={{ marginTop: 8 }}>Notes, mock exams, projects and a full study library, all in one place.</p></div></div>
-    <div className="auth-form"><div className="auth-box"><h1>{title}</h1><p style={{ marginBottom: 20 }}>{sub}</p>{children}</div></div></div></PublicLayout>;
+    <div className="auth-form"><div className="auth-box"><h1>{typeof title === "string" ? <ArcTitle t={title} /> : title}</h1><p style={{ marginBottom: 20 }}>{sub}</p>{children}</div></div></div></PublicLayout>;
 }
 function useSubmit(fn: () => Promise<{ token: string; user: User }>) {
   const { signIn } = useApp(); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false); const [needCode, setNeedCode] = useState(false);
@@ -29,7 +29,7 @@ export function Login() {
     <Field label="WhatsApp number"><input value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" placeholder="263771234567" autoComplete="username" required /></Field>
     <Field label="Password"><input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" required /></Field>
     {s.err && <Alert>{s.err}</Alert>}<Button type="submit" loading={s.busy} full size="lg">Log in</Button>
-    <p style={{ marginTop: 16, textAlign: "center" }}><a href="#/reset" style={{ color: "var(--royal)", fontWeight: 700 }}>Forgot password?</a> · <a href="#/signup" style={{ color: "var(--royal)", fontWeight: 700 }}>Create account</a></p></form></AuthFrame>;
+    <p style={{ marginTop: 16, textAlign: "center" }}><a href="#/reset" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Forgot password?</a> · <a href="#/signup" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Create account</a></p></form></AuthFrame>;
 }
 export function Reset() {
   const [f, setF] = useState({ phone: "", code: "", password: "" });
@@ -54,5 +54,5 @@ export function Signup() {
     <div className="row"><Field label="Email (optional)"><input type="email" value={f.email} onChange={set("email")} /></Field><Field label="Password"><input type="password" value={f.password} onChange={set("password")} minLength={6} autoComplete="new-password" required /></Field></div>
     <div className="row"><Field label="Invite code (optional)"><input value={f.referral} onChange={set("referral")} /></Field>{s.needCode && <Field label="WhatsApp code" hint="Send “weblink” to the bot on WhatsApp"><input value={f.code} onChange={set("code")} maxLength={6} inputMode="numeric" /></Field>}</div>
     {s.err && <Alert>{s.err}</Alert>}<Button type="submit" loading={s.busy} full size="lg">Create account</Button>
-    <p style={{ marginTop: 16, textAlign: "center" }}>Already have an account? <a href="#/login" style={{ color: "var(--royal)", fontWeight: 700 }}>Log in</a></p></form></AuthFrame>;
+    <p style={{ marginTop: 16, textAlign: "center" }}>Already have an account? <a href="#/login" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Log in</a></p></form></AuthFrame>;
 }

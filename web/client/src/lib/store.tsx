@@ -18,9 +18,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [ready, setReady] = useState(false);
   const [toasts, setToasts] = useState<{ id: number; m: string; kind: string }[]>([]);
-  const [theme, setTheme] = useState<"light" | "dark">(() => { try { return (localStorage.getItem("fundo_theme") as "light" | "dark") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch { return "light"; } });
+  const theme = "light" as const;
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("fundo_theme", theme); } catch { /* */ } }, [theme]);
+  useEffect(() => { document.documentElement.dataset.theme = "light"; }, [theme]);
   const signOut = useCallback(() => { tokens.setUser(null); setUser(null); navigate("/login"); }, []);
   const refresh = useCallback(async () => {
     if (!tokens.user) return;
@@ -40,7 +40,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Ctx>(() => ({
     cfg, user, notices, ready, theme, toasts, toast, refresh, setUser,
     signIn: (t, u) => { tokens.setUser(t); setUser(u); navigate("/app"); },
-    signOut, toggleTheme: () => setTheme(t => (t === "dark" ? "light" : "dark")),
+    signOut, toggleTheme: () => {},
   }), [cfg, user, notices, ready, theme, toasts, toast, refresh, signOut]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }

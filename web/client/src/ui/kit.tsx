@@ -4,7 +4,7 @@ import { useApp } from "../lib/store";
 import { navigate } from "../lib/router";
 
 export function Button({ children, variant = "primary", size = "md", loading, icon, href, onClick, disabled, type = "button", full, style }:
-  { children?: ReactNode; variant?: "primary" | "ghost" | "blue" | "soft" | "danger"; size?: "sm" | "md" | "lg"; loading?: boolean; icon?: string; href?: string; onClick?: (e: any) => void; disabled?: boolean; type?: "button" | "submit"; full?: boolean; style?: CSSProperties }) {
+  { children?: ReactNode; variant?: "primary" | "ghost" | "blue" | "soft" | "danger" | "green"; size?: "sm" | "md" | "lg"; loading?: boolean; icon?: string; href?: string; onClick?: (e: any) => void; disabled?: boolean; type?: "button" | "submit"; full?: boolean; style?: CSSProperties }) {
   const cls = `btn ${variant} ${size}${full ? " full" : ""}`;
   const inner = <>{loading ? <span className="spin sm" /> : icon ? <Icon name={icon} size={size === "sm" ? 15 : 18} /> : null}{children}</>;
   if (href?.startsWith("#")) return <a className={cls} href={href} style={style}>{inner}</a>;
@@ -40,6 +40,13 @@ export function Reveal({ children, delay = 0, className = "" }: { children: Reac
   useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: .12 }); io.observe(el); return () => io.disconnect(); }, []);
   return <div ref={ref} className={`reveal ${on ? "in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
+/** major-heading highlight: a sun-coloured arc that draws itself in */
+export function Arc({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null); const [on, setOn] = useState(false);
+  useEffect(() => { const el = ref.current; if (!el) return; const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: .4 }); io.observe(el); return () => io.disconnect(); }, []);
+  return <span ref={ref} className={`arc ${on ? "on" : ""}`}>{children}<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12 Q100 -3 197 10" /></svg></span>;
+}
+export function ArcTitle({ t }: { t: string }) { const w = t.trim().split(" "); const last = w.pop()!; return <>{w.join(" ")}{w.length ? " " : ""}<Arc>{last}</Arc></>; }
 export const Progress = ({ value }: { value: number }) => <div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>;
 export const Skeleton = ({ h = 16, w = "100%" }: { h?: number; w?: string }) => <div className="skel" style={{ height: h, width: w }} />;
 export const Empty = ({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) => <div className="empty"><div className="empty-i"><Icon name={icon} size={26} /></div><b>{title}</b><p>{children}</p></div>;
