@@ -14,13 +14,32 @@ web/
     library.py      browser (category > level > grade > subject > numbered list), downloads, uploads, requests
     billing.py      Paynow EcoCash + proof-of-payment screenshot
     admin.py        stats, students, payments, uploads, library links, requests, gift codes, notices, Mongo sync
-  static/           no-build front end (HTML + CSS + vanilla JS)
-    index.html  css/style.css  js/{core,pages,tools,admin}.js  img/logo.png
+  client/           React + TypeScript source (the UI)
+    src/main.tsx App.tsx           entry + router switch
+    src/lib/    api, store (auth, theme, toasts), hash router, markdown+KaTeX, brand constants
+    src/ui/     design-system components (Button, Card, Field, Tabs, Modal, Toasts…), Icon set, Mascot
+    src/pages/  Public (landing, plans, FAQ…), Auth, Admin
+    src/app/    Shell (sidebar, ⌘K palette, tab bar), Tools (chat, image, project, notebook, mock, quiz, voice), Library, Account (dashboard, plans, profile)
+    src/styles/app.css             tokens, light/dark themes, layout
+    build.mjs                      esbuild bundler -> ../static/dist
+  static/           what the Flask server serves
+    index.html  dist/app.js app.css fonts/   (built output, committed so Python hosting needs no Node)
+    img/  logo, mascot (from the Fundo AI 2.0 poster), poster
 ```
+
+## Working on the UI
+```
+cd web/client
+npm install        # react, react-dom, katex, marked, dompurify + esbuild, typescript, @types/*
+npm run dev        # rebuilds on save (open the Flask server in another terminal)
+npm run build      # writes ../static/dist
+npm run typecheck
+```
+Dark mode, the ⌘/Ctrl-K command palette, skeleton loaders and toasts are built in. Maths is rendered by KaTeX bundled into the app (no CDN needed).
 
 ## Run it
 * **With the bot (default):** nothing to do. `gunicorn 'bot:create_app()'` serves the site at `/` and the webhook at `/webhook`. `FUNDO_WEB=0` turns the site off.
-* **Website only (no WhatsApp credentials):** `python -m web.app` (dev) or `gunicorn -w 1 --threads 16 'web.app:create_app()'`. **Deploy just this site on Render:** `web/Dockerfile` + `render-web.yaml` (Blueprint → `mrfr8nk/Sagentic`, branch `main`, file `render-web.yaml`; set `AGNES_API_KEYS`, `ADMIN_PASSWORD`, and `DATA_DIR=/data` on the attached disk; the site serves at `/`, health check at `/healthz`).
+* **Website only (no WhatsApp credentials):** `python -m web.app` (dev) or `gunicorn -w 1 --threads 16 'web.app:create_app()'`.
 
 Set `AGNES_API_KEYS` (and `GEMINI_API_KEYS` for images/voice), `ADMIN_PASSWORD`, optionally `MONGODB_URI`, `CDN_API_KEY`, `PAYNOW_*`, `PAY_*`. See `.env.example`.
 
@@ -30,9 +49,9 @@ Set `AGNES_API_KEYS` (and `GEMINI_API_KEYS` for images/voice), `ADMIN_PASSWORD`,
 * Admin: `ADMIN_USERNAME` / `ADMIN_PASSWORD` env vars at `/#/admin`. Without `ADMIN_PASSWORD` the admin page is disabled. There are no built-in passwords.
 
 ## Design
-White `#FFFFFF`, cyan accent `#00C8F0`, deep-navy text `#101B40`, royal-blue navigation and section tags, green-gradient CTAs, bold slightly italic headings
-(Plus Jakarta Sans), glass cards with blur, floating educational icons and an original 3D-style robot mascot drawn in SVG.
-Maths is rendered with KaTeX, markdown with marked + DOMPurify (loaded from cdnjs).
+Layout ideas from Wiremit (audience tabs, trust marquee, feature cards, FAQ, CTA band) and HTTP Injector (eyebrow labels, bento feature grid, stats row), using the
+Fundo AI 2.0 poster palette: royal blue, cyan, green gradient CTAs, deep navy, bold italic Plus Jakarta Sans headings. The mascot is the one from the poster.
+There are no invented user numbers or reviews on the site; the stats shown are facts about the product.
 
 ## What changed from the old site
 * The old AI endpoints (NVIDIA / BK9 style keys hard-coded in `server.js`) are gone. Text AI is Agnes, images/voice are Gemini, all through the keys in your env.

@@ -196,7 +196,7 @@ def test_schools_config_and_static(client):
     assert len(client.get("/api/config").json["plans"]) == 5
     assert b"Fundo AI" in client.get("/").data and client.get("/some/route").status_code == 200
     assert client.get("/api/nope").status_code == 404
-    assert client.get("/css/style.css").status_code == 200
+    assert client.get("/dist/app.js").status_code == 200 and client.get("/img/mascot.png").status_code == 200
 
 
 def test_no_leaked_secrets():
@@ -215,3 +215,10 @@ def test_mounts_on_the_whatsapp_webhook_app():
     c = app.test_client()
     assert b"Fundo AI" in c.get("/").data and c.get("/api/config").status_code == 200
     assert c.get("/webhook?hub.mode=subscribe&hub.verify_token=v&hub.challenge=42").data == b"42"
+
+
+def test_client_build_is_committed():
+    root = Path(__file__).resolve().parents[1] / "web"
+    assert (root / "static/dist/app.js").stat().st_size > 100_000 and (root / "static/dist/app.css").is_file()
+    assert (root / "client/src/main.tsx").is_file() and (root / "client/package.json").is_file()
+    assert not (root / "client/node_modules").exists() or (root / "client/node_modules").is_symlink() is False

@@ -216,4 +216,4 @@ step is a request that re-sends the system prompt + all tool schemas + history. 
 
 
 ## v3 — website
-Fundo AI now has a website (liquid-glass design) in `web/`, served by the same service as the bot. See [web/README.md](web/README.md). WhatsApp users send **weblink** to get a code for signing up or resetting their password on the site.
+Fundo AI now has a React + TypeScript website in `web/`, served by the same service as the bot. See [web/README.md](web/README.md). WhatsApp users send **weblink** to get a code for signing up or resetting their password on the site.
