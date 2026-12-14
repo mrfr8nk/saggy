@@ -26,5 +26,5 @@ export default function App() {
     else { const C = APP[path] ?? Dashboard; page = <Shell key="shell"><C /></Shell>; }
   } else if (path.startsWith("/admin/")) page = <AdminPage tab={path.split("/")[2]} />;
   else { const C = PUBLIC[path] ?? Landing; page = <C />; }
-  return <>{page}<Toasts /></>;
+  return <><div className="bgfx" aria-hidden><div className="orb a" /><div className="orb b" /><div className="orb c" /></div>{page}<Toasts /></>;
 }
