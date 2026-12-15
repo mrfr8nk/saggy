@@ -22,7 +22,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
   const path = usePath(); const tab = path.split("/")[2];
   return <PublicLayout><div className="wrap" style={{ padding: "26px 0 60px", display: "grid", gap: 18 }}>
     <Card style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", background: "linear-gradient(120deg,#0b1a52,#1F4FE0)", color: "#fff", border: 0 }}><Icon name="admin" /><h3 style={{ color: "#fff" }}>Admin portal</h3>
-      <div className="chips" style={{ marginLeft: "auto" }}>{TABS.map(t => <a key={t[0]} href={`#/admin/${t[0]}`} className={`chip ${tab === t[0] ? "on" : ""}`} style={tab === t[0] ? { background: "#fff", color: "#1F4FE0" } : undefined}>{t[1]}</a>)}<button className="chip" onClick={() => { tokens.setAdmin(null); navigate("/admin"); }}>Log out</button></div></Card>
+      <div className="chips" style={{ marginLeft: "auto" }}>{TABS.map(t => <a key={t[0]} href={`/admin/${t[0]}`} className={`chip ${tab === t[0] ? "on" : ""}`} style={tab === t[0] ? { background: "#fff", color: "#1F4FE0" } : undefined}>{t[1]}</a>)}<button className="chip" onClick={() => { tokens.setAdmin(null); navigate("/admin"); }}>Log out</button></div></Card>
     {children}</div></PublicLayout>;
 }
 function useLoad<T>(path: string) {

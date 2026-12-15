@@ -7,7 +7,7 @@ export function Button({ children, variant = "primary", size = "md", loading, ic
   { children?: ReactNode; variant?: "primary" | "ghost" | "blue" | "soft" | "danger" | "green"; size?: "sm" | "md" | "lg"; loading?: boolean; icon?: string; href?: string; onClick?: (e: any) => void; disabled?: boolean; type?: "button" | "submit"; full?: boolean; style?: CSSProperties }) {
   const cls = `btn ${variant} ${size}${full ? " full" : ""}`;
   const inner = <>{loading ? <span className="spin sm" /> : icon ? <Icon name={icon} size={size === "sm" ? 15 : 18} /> : null}{children}</>;
-  if (href?.startsWith("#")) return <a className={cls} href={href} style={style}>{inner}</a>;
+  if (href?.startsWith("/")) return <a className={cls} href={href} style={style}>{inner}</a>;
   if (href) return <a className={cls} href={href} target="_blank" rel="noopener noreferrer" style={style}>{inner}</a>;
   return <button type={type} className={cls} onClick={onClick} disabled={disabled || loading} style={style}>{inner}</button>;
 }
@@ -47,7 +47,14 @@ export function Arc({ children }: { children: ReactNode }) {
   return <span ref={ref} className={`arc ${on ? "on" : ""}`}>{children}<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12 Q100 -3 197 10" /></svg></span>;
 }
 export function ArcTitle({ t }: { t: string }) { const w = t.trim().split(" "); const last = w.pop()!; return <>{w.join(" ")}{w.length ? " " : ""}<Arc>{last}</Arc></>; }
+export function ThemeBtn() { const { theme, toggleTheme } = useApp(); return <button className="icon-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title="Theme"><Icon name={theme === "dark" ? "sun" : "moon"} size={18} /></button>; }
+export function Drawer({ open, onClose, side = "left", children }: { open: boolean; onClose: () => void; side?: "left" | "right"; children: ReactNode }) {
+  useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.removeEventListener("keydown", k); document.body.style.overflow = o; }; }, [open, onClose]);
+  if (!open) return null;
+  return <><div className="drawer-ov" onClick={onClose} /><aside className={`drawer ${side === "right" ? "r" : ""}`} role="dialog" aria-modal="true">{children}</aside></>;
+}
+export const PageSkeleton = () => <div className="pg-skel wrap" style={{ paddingTop: 40 }} aria-busy="true"><div className="shimmer-blk" style={{ height: 38, width: "42%" }} /><div className="shimmer-blk" style={{ height: 18, width: "70%" }} /><div className="tool-grid">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="shimmer-blk" style={{ height: 150, animationDelay: `${i * 80}ms` }} />)}</div></div>;
 export const Progress = ({ value }: { value: number }) => <div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>;
 export const Skeleton = ({ h = 16, w = "100%" }: { h?: number; w?: string }) => <div className="skel" style={{ height: h, width: w }} />;
 export const Empty = ({ icon, title, children }: { icon: string; title: string; children?: ReactNode }) => <div className="empty"><div className="empty-i"><Icon name={icon} size={26} /></div><b>{title}</b><p>{children}</p></div>;
-export const GoTo = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <a href={`#${to}`} className={className} onClick={e => { e.preventDefault(); navigate(to); }}>{children}</a>;
+export const GoTo = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <a href={`${to}`} className={className} onClick={e => { e.preventDefault(); navigate(to); }}>{children}</a>;

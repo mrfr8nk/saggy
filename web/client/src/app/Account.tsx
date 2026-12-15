@@ -1,3 +1,4 @@
+import { ShareBanner } from "../pages/Public";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../lib/api";
 import { useApp } from "../lib/store";
@@ -18,11 +19,12 @@ export function Dashboard() {
   const T: [string, string, string, string, string][] = [["/app/chat", "chat", "t1", "Chat with Fundo AI", "Ask anything"], ["/app/project", "project", "t2", "Project PDF", "ZIMSEC school-based"], ["/app/notebook", "notebook", "t4", "AI Notebook", "Revision notes"], ["/app/mock", "mock", "t3", "Mock exam", "Real past-paper questions"], ["/app/quiz", "quiz", "t5", "Flash quiz", "Test yourself"], ["/app/library", "library", "t6", "Library", "Papers & books"], ["/app/image", "image", "t1", "Images", "Posters & diagrams"], ["/app/voice", "voice", "t2", "Voice", "Hear it read out"]];
   return <>
     <div className="hello"><div><h1>Hi {user.name.split(" ")[0] || "there"} 👋</h1><p>What would you like to do today?</p></div><img src="/img/mascot.png" alt="" /></div>
-    {notices.slice(-2).reverse().map(n => <Alert key={n.ts} kind="info">📢 {n.text}</Alert>)}
-    <div className="dash-grid"><div className="tool-grid">{T.map(t => <a key={t[0]} href={`#${t[0]}`}><Card hover className="tool"><div className={`ico ${t[2]}`}><Icon name={t[1]} /></div><h3>{t[3]}</h3><p>{t[4]}</p></Card></a>)}</div>
+    {notices.slice(-3).reverse().map(n => <div className="notice" key={n.ts}><span>📢</span><div><b>Notice from Fundo AI</b><p style={{ color: "var(--ink)" }}>{n.text}</p></div></div>)}
+    <ShareBanner small />
+    <div className="dash-grid"><div className="tool-grid">{T.map(t => <a key={t[0]} href={`${t[0]}`}><Card hover className="tool"><div className={`ico ${t[2]}`}><Icon name={t[1]} /></div><h3>{t[3]}</h3><p>{t[4]}</p></Card></a>)}</div>
       <Card style={{ alignSelf: "start" }}><h3>Your plan: {user.plan}</h3><Meter u={user} k="chat" label="Chats" /><Meter u={user} k="image" label="Images" /><Meter u={user} k="pdf" label="PDFs" /><Meter u={user} k="mock" label="Mock exams" />
         <p style={{ fontSize: ".85rem", marginTop: 12 }}>🎁 Bonus: {user.bonus.chats} chats · {user.bonus.images} images · {user.bonus.pdfs} PDFs{user.credits ? ` · 💳 ${user.credits.toLocaleString()} credits` : ""}</p>
-        {user.plan === "FREE" && <Button href="#/app/plans" size="sm" style={{ marginTop: 12 }}>Upgrade</Button>}</Card></div></>;
+        {user.plan === "FREE" && <Button href="/app/plans" size="sm" style={{ marginTop: 12 }}>Upgrade</Button>}</Card></div></>;
 }
 
 function Pay({ plan, onDone }: { plan: PlanInfo; onDone: () => void }) {
@@ -42,7 +44,7 @@ function Pay({ plan, onDone }: { plan: PlanInfo; onDone: () => void }) {
 export function PlansApp() {
   const { user, setUser, toast, cfg } = useApp(); const [sel, setSel] = useState<PlanInfo | null>(null); const [code, setCode] = useState("");
   if (!user) return null;
-  const link = `${location.origin}/?ref=${user.referral_code}#/signup`;
+  const link = `${location.origin}/signup?ref=${user.referral_code}`;
   const redeem = async () => { try { const d = await api<{ user: User; message: string }>("/api/redeem", { body: { code } }); setUser(d.user); toast(d.message); } catch (e) { toast((e as ApiError).message, "err"); } };
   return <><PageHead title="Plans & payments" sub={<>You're on <b>{user.plan}</b>{user.expires && ` until ${user.expires}`}. Plans last 30 days.</>} />
     <PlanCards action={p => p.price ? (p.name === user.plan ? <Button variant="ghost" full disabled>Current plan</Button> : <Button variant={p.name === "BASIC" ? "primary" : "ghost"} full onClick={() => setSel(p)}>Choose {p.name}</Button>) : null} />

@@ -23,8 +23,8 @@ export function JobRunner({ start, label, children }: { start: () => Promise<{ j
     } catch (e) { setErr(e as ApiError); } finally { setBusy(false); }
   };
   return <div style={{ display: "grid", gap: 16 }}>{children}<div><Button onClick={go} loading={busy} size="lg" icon="bolt">{label}</Button></div>
-    {busy && <div className="loader"><span className="spin" /><div><b>{msg}</b><p style={{ fontSize: ".85rem" }}>Big documents take 1–2 minutes. You can keep this page open.</p></div></div>}
-    {err && <Alert>{err.message} {err.limit && <a href="#/app/plans" style={{ fontWeight: 800, textDecoration: "underline" }}>See plans</a>}</Alert>}
+    {busy && <div className="loader"><span className="spin" /><div><b className="shimmer-text">{msg}</b><p style={{ fontSize: ".85rem" }}>Big documents take 1–2 minutes. You can keep this page open.</p></div></div>}
+    {err && <Alert>{err.message} {err.limit && <a href="/app/plans" style={{ fontWeight: 800, textDecoration: "underline" }}>See plans</a>}</Alert>}
     {job && <div className="result"><b>✅ Ready!</b>{job.text && <p style={{ color: "var(--ink)" }}>{job.text}</p>}
       {media.map(m => m.kind === "image" ? <img key={m.url} className="shot" src={m.url} alt="Generated" /> : <audio key={m.url} controls autoPlay src={m.url} style={{ width: "100%" }} />)}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{job.files.map(f => <span key={f.index} style={{ display: "contents" }}>
@@ -52,7 +52,7 @@ export function ChatPage() {
   };
   return <><PageHead title="Chat with Fundo AI" sub="Ask any question. Maths is shown with proper notation." />
     <div className="chat"><div className="msgs">{view.map((m, i) => <Bubble key={i} m={m} onSpeak={m.role === "assistant" && i > 0 ? () => { VOICE_TEXT = m.content; navigate("/app/voice"); } : undefined} />)}
-      {busy && <div className="msg a"><span className="typing"><i /><i /><i /></span></div>}<div ref={end} /></div>
+      {busy && <div className="msg a think"><span className="orb" /><span className="shimmer-text">Fundo AI is thinking…</span></div>}<div ref={end} /></div>
       {msgs.length === 0 && <div className="chips" style={{ marginBottom: 10 }}>{["Explain Newton's laws simply", "Solve 2x² − 5x + 2 = 0", "Summarise photosynthesis for Form 2", "Tips for ZIMSEC Maths Paper 2"].map(c => <button key={c} className="chip" onClick={() => send(c)}>{c}</button>)}</div>}
       <div className="composer"><textarea rows={1} value={text} placeholder="Message Fundo AI…" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} /><Button onClick={() => send()} disabled={busy} icon="send">Send</Button></div></div></>;
 }

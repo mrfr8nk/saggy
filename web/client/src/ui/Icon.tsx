@@ -10,7 +10,7 @@ const P: Record<string, string> = {
   calc: "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01", gift: "M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C10 4 6 5 7 8M12 8c2-4 6-3 5 0",
   users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 3.5a4 4 0 0 1 0 7M22 21c0-3-1.7-5-4-5.7", file: "M6 3h9l4 4v14H6zM14 3v5h5", whatsapp: "M20 12a8 8 0 0 1-11.9 7L4 20l1.1-4A8 8 0 1 1 20 12zM9 9c.5 3 3 5.5 6 6l1.2-1.3-2-1-1 .7c-.8-.3-1.9-1.4-2.2-2.2l.7-1-1-2z",
   book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5", chevron: "m9 6 6 6-6 6", plus: "M12 5v14M5 12h14", star: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", cmd: "M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z",
-  admin: "M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  bell: "M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4", admin: "M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
 };
 export type IconName = keyof typeof P;
 export function Icon({ name, size = 20, className = "", sw = 2 }: { name: string; size?: number; className?: string; sw?: number }) {

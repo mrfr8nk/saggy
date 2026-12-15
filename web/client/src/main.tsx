@@ -3,6 +3,9 @@ import "./styles/app.css";
 import { createRoot } from "react-dom/client";
 import { AppProvider } from "./lib/store";
 import App from "./App";
+import { bootRouter } from "./lib/router";
+
+bootRouter();
 
 // cursor-following specular glow on glass surfaces
 addEventListener("pointermove", e => {

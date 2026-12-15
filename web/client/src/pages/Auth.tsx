@@ -29,7 +29,7 @@ export function Login() {
     <Field label="WhatsApp number"><input value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" placeholder="263771234567" autoComplete="username" required /></Field>
     <Field label="Password"><input type="password" value={pw} onChange={e => setPw(e.target.value)} autoComplete="current-password" required /></Field>
     {s.err && <Alert>{s.err}</Alert>}<Button type="submit" loading={s.busy} full size="lg">Log in</Button>
-    <p style={{ marginTop: 16, textAlign: "center" }}><a href="#/reset" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Forgot password?</a> · <a href="#/signup" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Create account</a></p></form></AuthFrame>;
+    <p style={{ marginTop: 16, textAlign: "center" }}><a href="/reset" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Forgot password?</a> · <a href="/signup" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Create account</a></p></form></AuthFrame>;
 }
 export function Reset() {
   const [f, setF] = useState({ phone: "", code: "", password: "" });
@@ -54,5 +54,5 @@ export function Signup() {
     <div className="row"><Field label="Email (optional)"><input type="email" value={f.email} onChange={set("email")} /></Field><Field label="Password"><input type="password" value={f.password} onChange={set("password")} minLength={6} autoComplete="new-password" required /></Field></div>
     <div className="row"><Field label="Invite code (optional)"><input value={f.referral} onChange={set("referral")} /></Field>{s.needCode && <Field label="WhatsApp code" hint="Send “weblink” to the bot on WhatsApp"><input value={f.code} onChange={set("code")} maxLength={6} inputMode="numeric" /></Field>}</div>
     {s.err && <Alert>{s.err}</Alert>}<Button type="submit" loading={s.busy} full size="lg">Create account</Button>
-    <p style={{ marginTop: 16, textAlign: "center" }}>Already have an account? <a href="#/login" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Log in</a></p></form></AuthFrame>;
+    <p style={{ marginTop: 16, textAlign: "center" }}>Already have an account? <a href="/login" style={{ color: "var(--cobalt)", fontWeight: 700 }}>Log in</a></p></form></AuthFrame>;
 }

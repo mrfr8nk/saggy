@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { queryParam } from "../lib/router";
 import { api, ApiError, saveFile } from "../lib/api";
 import { useApp } from "../lib/store";
 import type { Level, Material } from "../lib/types";
@@ -32,7 +33,7 @@ export function LibraryPage() {
   const { toast } = useApp(); const [meta, setMeta] = useState<Meta | null>(null);
   const [cat, setCat] = useState(""); const [lvl, setLvl] = useState(""); const [grade, setGrade] = useState<string | null>(null); const [subj, setSubj] = useState("");
   const [subjects, setSubjects] = useState<{ name: string; has: boolean }[]>([]); const [items, setItems] = useState<Material[] | null>(null);
-  const [q, setQ] = useState(""); const [hits, setHits] = useState<Material[] | null>(null); const [up, setUp] = useState(false);
+  const [q, setQ] = useState(""); const [hits, setHits] = useState<Material[] | null>(null); const [up, setUp] = useState(queryParam("upload") === "1");
   useEffect(() => { api<Meta>("/api/library/meta").then(setMeta).catch(e => toast(e.message, "err")); }, [toast]);
   const level = meta?.levels.find(l => l.key === lvl);
   const skipGrade = !!level && level.grades.length <= 2;

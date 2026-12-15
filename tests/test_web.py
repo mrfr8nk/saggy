@@ -194,7 +194,7 @@ def test_admin_uploads_gifts_and_notices(client):
 def test_schools_config_and_static(client):
     assert client.get("/api/schools?q=ard").json["schools"]
     assert len(client.get("/api/config").json["plans"]) == 5
-    assert b"Fundo AI" in client.get("/").data and client.get("/some/route").status_code == 200
+    assert b"Fundo AI" in client.get("/").data and client.get("/some/route").status_code == 404 and client.get("/app/chat").status_code == 200
     assert client.get("/api/nope").status_code == 404
     assert client.get("/dist/app.js").status_code == 200 and client.get("/img/mascot.png").status_code == 200
 
@@ -222,3 +222,13 @@ def test_client_build_is_committed():
     assert (root / "static/dist/app.js").stat().st_size > 100_000 and (root / "static/dist/app.css").is_file()
     assert (root / "client/src/main.tsx").is_file() and (root / "client/package.json").is_file()
     assert not (root / "client/node_modules").exists() or (root / "client/node_modules").is_symlink() is False
+
+
+def test_seo_pages_and_robots(client):
+    t = client.get("/plans").get_data(as_text=True)
+    assert "<title>Plans" in t and 'rel="canonical" href="https://fundoai.cv/plans"' in t and "og:image" in t
+    assert "noindex" in client.get("/app").get_data(as_text=True)
+    assert "Sitemap: https://fundoai.cv/sitemap.xml" in client.get("/robots.txt").get_data(as_text=True)
+    sm = client.get("/sitemap.xml").get_data(as_text=True)
+    assert "https://fundoai.cv/features" in sm and "/admin" not in sm
+    assert "ZIMSEC &amp; Cambridge" in client.get("/").get_data(as_text=True)
