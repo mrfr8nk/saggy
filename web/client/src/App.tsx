@@ -8,13 +8,15 @@ import { About, Features, Help, Landing, PlansPage, Privacy, Terms } from "./pag
 import { Login, Reset, Signup } from "./pages/Auth";
 import { AdminLogin, AdminPage } from "./pages/Admin";
 import { Shell } from "./app/Shell";
-import { ChatPage, ImagePage, MockPage, NotebookPage, ProjectPage, QuizPage, VoicePage } from "./app/Tools";
+import { MockPage, NotebookPage, ProjectPage, QuizPage } from "./app/Tools";
+import { ChatPage } from "./app/Chat";
+import { AudioPage, ImagePage } from "./app/Media";
 import { LibraryPage } from "./app/Library";
 import { AccountPage, Dashboard, PlansApp } from "./app/Account";
 
 const APP: Record<string, () => ReactNode> = {
   "/app": Dashboard, "/app/chat": ChatPage, "/app/image": ImagePage, "/app/project": ProjectPage, "/app/notebook": NotebookPage, "/app/mock": MockPage, "/app/quiz": QuizPage,
-  "/app/voice": VoicePage, "/app/library": LibraryPage, "/app/plans": PlansApp, "/app/account": AccountPage,
+  "/app/voice": AudioPage, "/app/library": LibraryPage, "/app/plans": PlansApp, "/app/account": AccountPage,
 };
 const PUBLIC: Record<string, () => ReactNode> = { "/": Landing, "/features": Features, "/plans": PlansPage, "/about": About, "/help": Help, "/privacy": Privacy, "/terms": Terms, "/login": Login, "/signup": Signup, "/reset": Reset, "/admin": AdminLogin };
 

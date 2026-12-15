@@ -58,8 +58,8 @@ def create_app() -> Flask:
 def mount(app: Flask) -> Flask:
     """Add the website to a Flask app: either a fresh one, or the WhatsApp webhook app so one service runs both."""
     app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024
-    from .routes import account, admin, billing, library, study
-    for m in (account, study, library, billing, admin):
+    from .routes import account, admin, billing, library, media, study
+    for m in (account, study, library, billing, admin, media):
         app.register_blueprint(m.bp)
 
     @app.after_request

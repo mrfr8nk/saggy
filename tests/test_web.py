@@ -232,3 +232,106 @@ def test_seo_pages_and_robots(client):
     sm = client.get("/sitemap.xml").get_data(as_text=True)
     assert "https://fundoai.cv/features" in sm and "/admin" not in sm
     assert "ZIMSEC &amp; Cambridge" in client.get("/").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------- v5: Caimex media, chat attachments, suggestions, notifications
+def _wait(c, tok, jid, tries=60):
+    for _ in range(tries):
+        j = c.get(f"/api/jobs/{jid}", headers=hdr(tok)).json
+        if j["status"] in ("done", "error"):
+            return j
+        time.sleep(0.1)
+    raise AssertionError("job did not finish")
+
+
+def test_caimex_models_images_audio(client, monkeypatch):
+    from fundo import caimex
+    monkeypatch.setenv("CAIMEX_API_KEY", "test-key")
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 40
+    monkeypatch.setattr(caimex, "models", lambda kind: [{"id": f"{kind}-1", "name": f"{kind} one"}])
+    monkeypatch.setattr(caimex, "voices", lambda model: [{"id": "alloy", "name": "Alloy", "language": "en"}])
+    monkeypatch.setattr(caimex, "image_generate", lambda prompt, model, size="", quality="", n=1: [(png, "png")] * n)
+    monkeypatch.setattr(caimex, "image_edit", lambda *a, **k: [(png, "png")])
+    monkeypatch.setattr(caimex, "speech", lambda *a, **k: (b"ID3audio", "audio/mpeg"))
+    monkeypatch.setattr(caimex, "transcribe", lambda *a, **k: {"text": "hello class", "model": "stt-1"})
+    monkeypatch.setattr(caimex, "music", lambda *a, **k: [{"bytes": b"ID3m", "format": "mp3", "content_type": "audio/mpeg", "lyrics": "la la"}])
+    monkeypatch.setattr(caimex, "dub", lambda *a, **k: (b"RIFFdub", "audio/wav", "Mhoro"))
+    monkeypatch.setattr(caimex, "call_analysis", lambda *a, **k: {"summary": "ok", "qa_overall": 80})
+    tok = signup(client, "263789990051").json["token"]
+    assert client.get("/api/ai/models?kind=image").status_code == 401
+    assert client.get("/api/ai/models?kind=tts", headers=hdr(tok)).json["models"][0]["id"] == "tts-1"
+    assert client.get("/api/ai/voices?model=tts-1", headers=hdr(tok)).json["voices"][0]["id"] == "alloy"
+    # validation
+    assert client.post("/api/ai/images/generate", headers=hdr(tok), json={"prompt": "x"}).status_code == 400
+    assert client.post("/api/ai/images/generate", headers=hdr(tok), json={"prompt": "a solar farm", "model": "bad model;rm", "size": "1024x1024"}).status_code == 503
+    # generate -> job -> file
+    jid = client.post("/api/ai/images/generate", headers=hdr(tok), json={"prompt": "a solar farm", "model": "img-1", "n": 2}).json["job"]
+    j = _wait(client, tok, jid)
+    assert j["status"] == "done" and len(j["files"]) == 2
+    assert client.get(f"/api/jobs/{jid}/file/0", headers=hdr(tok)).data.startswith(b"\x89PNG")
+    # edit needs an image
+    assert client.post("/api/ai/images/edit", headers=hdr(tok), data={"prompt": "add a river", "model": "img-1"}).status_code == 503
+    r = client.post("/api/ai/images/edit", headers=hdr(tok), data={"prompt": "add a river", "model": "img-1", "image": (io.BytesIO(png), "a.png", "image/png")}, content_type="multipart/form-data")
+    assert r.status_code == 200 and _wait(client, tok, r.json["job"])["status"] == "done"
+    # wrong file type rejected
+    r = client.post("/api/ai/images/edit", headers=hdr(tok), data={"prompt": "add a river", "model": "img-1", "image": (io.BytesIO(b"x"), "a.exe", "application/x-msdownload")}, content_type="multipart/form-data")
+    assert r.status_code == 503
+    # audio
+    j = _wait(client, tok, client.post("/api/ai/audio/speech", headers=hdr(tok), json={"text": "Hello students", "model": "tts-1", "voice": "alloy"}).json["job"])
+    assert j["status"] == "done" and j["files"][0]["kind"] == "audio"
+    r = client.post("/api/ai/audio/transcriptions", headers=hdr(tok), data={"file": (io.BytesIO(b"abc"), "a.mp3", "audio/mpeg")}, content_type="multipart/form-data")
+    assert r.json["text"] == "hello class"
+    r = client.post("/api/ai/audio/music", headers=hdr(tok), json={"prompt": "afrobeat", "instrumental": False})
+    j = _wait(client, tok, r.json["job"]); assert j["status"] == "done" and j["text"] == "la la"
+    r = client.post("/api/ai/audio/dub", headers=hdr(tok), data={"target_language": "Shona", "file": (io.BytesIO(b"abc"), "a.wav", "audio/wav")}, content_type="multipart/form-data")
+    j = _wait(client, tok, r.json["job"]); assert j["status"] == "done" and j["text"] == "Mhoro"
+    r = client.post("/api/ai/audio/call-analysis", headers=hdr(tok), data={"criteria": "Greeted\nConfirmed", "file": (io.BytesIO(b"abc"), "a.wav", "audio/wav")}, content_type="multipart/form-data")
+    assert r.json["result"]["qa_overall"] == 80
+
+
+def test_caimex_provider_error_and_quota(client, monkeypatch):
+    from fundo import caimex
+    monkeypatch.setenv("CAIMEX_API_KEY", "test-key")
+
+    def boom(*a, **k):
+        raise caimex.CaimexError("The media service is busy. Try again in a minute.")
+    monkeypatch.setattr(caimex, "transcribe", boom)
+    tok = signup(client, "263789990052").json["token"]
+    r = client.post("/api/ai/audio/transcriptions", headers=hdr(tok), data={"file": (io.BytesIO(b"abc"), "a.mp3", "audio/mpeg")}, content_type="multipart/form-data")
+    assert r.status_code == 503 and "busy" in r.json["error"] and "test-key" not in r.get_data(as_text=True)
+    # failed calls are not charged; once the voice allowance is used up the tool is blocked
+    left = client.get("/api/me", headers=hdr(tok)).json["user"]["usage"]["voice"]["left"]
+    assert left == 10
+    store.add("263789990052", usage_voice=0) if False else None
+    for _ in range(10):
+        plans.consume("263789990052", "voice")
+    r = client.post("/api/ai/audio/speech", headers=hdr(tok), json={"text": "Hello", "model": "tts-1"})
+    assert r.status_code == 429 and r.json["limit"]
+
+
+def test_chat_attachment_modes_and_suggestions(client, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(llm, "complete", lambda system, user, fast=False, retries=3: (seen.update(system=system, user=user, fast=fast) or "Answer with $x^2$"))
+    tok = signup(client, "263789990053").json["token"]
+    r = client.post("/api/chat/attach", headers=hdr(tok), data={"file": (io.BytesIO(b"Quadratics: x^2 - 5x + 6 = 0"), "notes.txt", "text/plain")}, content_type="multipart/form-data")
+    assert r.status_code == 200
+    aid = r.json["id"]
+    assert client.post("/api/chat/attach", headers=hdr(tok), data={"file": (io.BytesIO(b"MZ"), "x.exe", "application/x-msdownload")}, content_type="multipart/form-data").status_code == 400
+    r = client.post("/api/chat", headers=hdr(tok), json={"messages": [{"role": "user", "content": "Solve this"}], "attachments": [aid], "mode": "deep"})
+    assert r.status_code == 200 and "Quadratics" in seen["user"] and "verify" in seen["system"] and seen["fast"] is False
+    other = signup(client, "263789990054").json["token"]                      # another student's file id is not readable
+    client.post("/api/chat", headers=hdr(other), json={"messages": [{"role": "user", "content": "hi"}], "attachments": [aid]})
+    assert "Quadratics" not in seen["user"]
+    monkeypatch.setattr(llm, "complete_json", lambda *a, **k: [{"icon": "mock", "title": "Try a mock", "text": "Do a Maths mock today.", "to": "/app/mock"}] * 4)
+    s = client.get("/api/suggestions", headers=hdr(tok)).json
+    assert s["ai"] and len(s["items"]) == 4 and s["items"][0]["to"] == "/app/mock"
+
+
+def test_library_request_notifies_student(client):
+    from fundo import library
+    tok = signup(client, "263789990055").json["token"]
+    assert client.post("/api/library/request", headers=hdr(tok), json={"text": "Zebrology O Level notes please"}).status_code == 200
+    mid = store.add_material(category="notes", board="ZIMSEC", level="olevel", grade="", subject="Zebrology", year="", paper="", title="Zebrology Notes Form 3", file="", sha256=None, uploader="owner", status="approved", url="https://x.test/z.pdf")
+    assert mid
+    n = client.get("/api/me", headers=hdr(tok)).json["notices"]
+    assert any("Zebrology" in x["text"] and x.get("link") == "/app/library" for x in n)

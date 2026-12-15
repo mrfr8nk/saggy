@@ -26,11 +26,11 @@ export const WhatsAppPhone = () => (
 );
 
 /** Exam-board badges. Drop official transparent PNGs at /img/partners/zimsec.png and cambridge.png (web/client/public/partners/) and they replace the lettered fallback automatically. */
-function PartnerBadge({ id, name, sub, cls }: { id: string; name: string; sub: string; cls: string }) {
+function PartnerBadge({ src, name, sub, cls }: { src: string; name: string; sub: string; cls: string }) {
   const [img, setImg] = useState(true);
-  return <div className={`partner ${cls}`}>{img ? <img src={`/img/partners/${id}.png`} alt={`${name} logo`} onError={() => setImg(false)} onLoad={e => { if (!(e.currentTarget as HTMLImageElement).naturalWidth) setImg(false); }} /> : <span className="crest">{name[0]}</span>}<div><span className="wm">{name}</span><small>{sub}</small></div></div>;
+  return <div className={`partner ${cls}`}>{img ? <img src={src} alt={`${name} logo`} referrerPolicy="no-referrer" loading="eager" onError={() => setImg(false)} onLoad={e => { if (!(e.currentTarget as HTMLImageElement).naturalWidth) setImg(false); }} /> : <span className="crest">{name[0]}</span>}<div><span className="wm">{name}</span><small>{sub}</small></div></div>;
 }
-export const Partners = ({ className = "" }: { className?: string }) => <div className={`partners ${className}`}><PartnerBadge id="zimsec" name="ZIMSEC" sub="Zimbabwe syllabus" cls="z" /><PartnerBadge id="cambridge" name="Cambridge" sub="IGCSE · O & A Level" cls="c" /></div>;
+export const Partners = ({ className = "" }: { className?: string }) => <div className={`partners ${className}`}><PartnerBadge src="https://mrfranko-cdn.hf.space/media/zimsec.jpeg" name="ZIMSEC" sub="Zimbabwe syllabus" cls="z" /><PartnerBadge src="https://mrfranko-cdn.hf.space/media/cambridge.png" name="Cambridge" sub="IGCSE · O & A Level" cls="c" /></div>;
 
 const CHAT: { me?: boolean; t: React.ReactNode; file?: string }[] = [
   { me: true, t: "Hi Fundo! I have Maths Paper 2 on Monday 😬" },

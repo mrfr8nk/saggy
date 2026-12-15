@@ -14,12 +14,24 @@ export const Meter = ({ u, k, label }: { u: User; k: "chat" | "image" | "pdf" | 
   return <div className="meter"><div><span>{label}</span><span>{unlimited ? "Unlimited" : `${x.left} left ${x.per === "day" ? "today" : "this month"}`}</span></div><Progress value={unlimited ? 100 : (used / (x.limit as number)) * 100} /></div>;
 };
 
+interface Sg { icon: string; title: string; text: string; to: string }
+function Suggestions() {
+  const [items, setItems] = useState<Sg[] | null>(null); const [ai, setAi] = useState(false); const [busy, setBusy] = useState(false);
+  const load = (refresh = false) => { setBusy(true); api<{ items: Sg[]; ai: boolean }>(`/api/suggestions${refresh ? "?refresh=1" : ""}`).then(d => { setItems(d.items); setAi(d.ai); }).catch(() => setItems([])).finally(() => setBusy(false)); };
+  useEffect(() => load(), []);
+  const tint = ["t1", "t2", "t3", "t4"];
+  return <div><div className="sec-row"><h3><Icon name="sparkle" size={20} />Picked for you {ai && <span className="ai-badge">AI</span>}</h3><Button variant="ghost" size="sm" icon="refresh" loading={busy && !!items} onClick={() => load(true)}>Refresh</Button></div>
+    <div className="sugg-grid">{items === null ? [0, 1, 2, 3].map(i => <div key={i} className="shimmer-blk" style={{ height: 130 }} />) : items.map((s, i) => <a key={s.title} href={s.to}><Card hover className="sugg-card"><div className={`ico ${tint[i % 4]}`}><Icon name={s.icon in ICONS ? s.icon : "bolt"} /></div><h3>{s.title}</h3><p>{s.text}</p></Card></a>)}</div></div>;
+}
+const ICONS: Record<string, 1> = { mock: 1, notebook: 1, quiz: 1, chat: 1, library: 1, project: 1, image: 1, voice: 1 };
+
 export function Dashboard() {
   const { user, notices } = useApp(); if (!user) return null;
   const T: [string, string, string, string, string][] = [["/app/chat", "chat", "t1", "Chat with Fundo AI", "Ask anything"], ["/app/project", "project", "t2", "Project PDF", "ZIMSEC school-based"], ["/app/notebook", "notebook", "t4", "AI Notebook", "Revision notes"], ["/app/mock", "mock", "t3", "Mock exam", "Real past-paper questions"], ["/app/quiz", "quiz", "t5", "Flash quiz", "Test yourself"], ["/app/library", "library", "t6", "Library", "Papers & books"], ["/app/image", "image", "t1", "Images", "Posters & diagrams"], ["/app/voice", "voice", "t2", "Voice", "Hear it read out"]];
   return <>
     <div className="hello"><div><h1>Hi {user.name.split(" ")[0] || "there"} 👋</h1><p>What would you like to do today?</p></div><img src="/img/mascot.png" alt="" /></div>
-    {notices.slice(-3).reverse().map(n => <div className="notice" key={n.ts}><span>📢</span><div><b>Notice from Fundo AI</b><p style={{ color: "var(--ink)" }}>{n.text}</p></div></div>)}
+    {notices.slice(-3).reverse().map(n => <div className="notice" key={n.ts}><span>📢</span><div style={{ flex: 1 }}><b>{n.link ? "For you" : "Notice from Fundo AI"}</b><p style={{ color: "var(--ink)" }}>{n.text}</p></div>{n.link && <Button href={n.link} size="sm" variant="soft">Open</Button>}</div>)}
+    <Suggestions />
     <ShareBanner small />
     <div className="dash-grid"><div className="tool-grid">{T.map(t => <a key={t[0]} href={`${t[0]}`}><Card hover className="tool"><div className={`ico ${t[2]}`}><Icon name={t[1]} /></div><h3>{t[3]}</h3><p>{t[4]}</p></Card></a>)}</div>
       <Card style={{ alignSelf: "start" }}><h3>Your plan: {user.plan}</h3><Meter u={user} k="chat" label="Chats" /><Meter u={user} k="image" label="Images" /><Meter u={user} k="pdf" label="PDFs" /><Meter u={user} k="mock" label="Mock exams" />

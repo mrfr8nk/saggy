@@ -33,20 +33,73 @@ def _notice() -> str:
     return re.sub(r"[*_]", "", m) if m else ""
 
 
+ATT = DATA_DIR / "web_attach"
+ATT.mkdir(parents=True, exist_ok=True)
+TEXT_EXT = {".txt", ".md", ".csv", ".json", ".py", ".js", ".ts", ".html", ".css", ".java", ".c", ".cpp", ".sql", ".xml", ".yml", ".yaml", ".log", ".tex"}
+VISION_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf"}
+MODES = {"fast": "", "smart": "", "deep": "\nTake extra care: reason step by step, verify calculations and facts, then give a clear final answer."}
+
+
+@bp.post("/chat/attach")
+@auth.student_required
+def chat_attach():
+    f = request.files.get("file")
+    if not f or not f.filename:
+        return jsonify(error="Choose a file."), 400
+    name = re.sub(r"[^\w.\- ]", "", f.filename)[:60] or "file"
+    ext = Path(name).suffix.lower()
+    if ext not in TEXT_EXT | VISION_EXT | {".docx"}:
+        return jsonify(error="Supported: images, PDF, Word, text and code files."), 400
+    data = f.read(15 * 1024 * 1024 + 1)
+    if len(data) > 15 * 1024 * 1024 or not data:
+        return jsonify(error="Files must be 1 byte to 15 MB."), 400
+    fid = uuid.uuid4().hex[:10]
+    (ATT / f"{g.phone}_{fid}_{name}").write_bytes(data)
+    return jsonify(id=fid, name=name, kind="image" if ext in VISION_EXT - {".pdf"} else "file")
+
+
+def _attachment_context(ids, question: str) -> str:
+    from agent import vision
+    out = []
+    for fid in [re.sub(r"\W", "", str(i))[:12] for i in (ids or [])[:4]]:
+        hit = next(iter(ATT.glob(f"{g.phone}_{fid}_*")), None)
+        if not hit:
+            continue
+        name = hit.name.split("_", 2)[2]
+        ext = hit.suffix.lower()
+        try:
+            if ext in VISION_EXT:
+                body = vision.analyze(hit, f"The student asks: {question[:400]}\nDescribe the file, transcribe visible text exactly, and extract what is needed to answer.")
+            elif ext == ".docx":
+                import zipfile
+                x = zipfile.ZipFile(hit).read("word/document.xml").decode("utf8", "ignore")
+                body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x))
+            else:
+                body = hit.read_text("utf8", "ignore")
+        except Exception as e:  # noqa: BLE001
+            body = f"(could not read this file: {type(e).__name__})"
+        out.append(f"[Attached file: {name}]\n{str(body)[:12000]}")
+    return "\n\n".join(out)
+
+
 @bp.post("/chat")
 @auth.student_required
 def chat():
     bad = guard("chat")
     if bad:
         return bad
-    msgs = (request.get_json(silent=True) or {}).get("messages") or []
+    d = request.get_json(silent=True) or {}
+    msgs = d.get("messages") or []
     msgs = [m for m in msgs if m.get("role") in ("user", "assistant") and str(m.get("content", "")).strip()][-14:]
     if not msgs or msgs[-1]["role"] != "user":
         return jsonify(error="Type a message first."), 400
+    mode = d.get("mode") if d.get("mode") in MODES else "smart"
     history = "\n".join(f"{'Student' if m['role'] == 'user' else theme.NAME}: {str(m['content'])[:3000]}" for m in msgs[:-1])
-    prompt = (f"Conversation so far:\n{history}\n\n" if history else "") + f"Student: {str(msgs[-1]['content'])[:4000]}\n\nReply as {theme.NAME}."
+    last = str(msgs[-1]["content"])[:4000]
+    ctx = _attachment_context(d.get("attachments"), last) if d.get("attachments") else ""
+    prompt = (f"Conversation so far:\n{history}\n\n" if history else "") + (f"{ctx}\n\n" if ctx else "") + f"Student: {last}\n\nReply as {theme.NAME}."
     try:
-        reply = llm.complete(WEB_SYSTEM + "\n" + persona.profile_block(g.phone), prompt, fast=len(prompt) < 300)
+        reply = llm.complete(WEB_SYSTEM + MODES[mode] + "\n" + persona.profile_block(g.phone), prompt, fast=(mode == "fast") or (mode == "smart" and len(prompt) < 300 and not ctx))
     except Exception as e:  # noqa: BLE001
         return jsonify(error=f"{e} Nothing was counted against your limit."), 503
     plans.consume(g.phone, "chat")

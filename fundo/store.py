@@ -272,7 +272,17 @@ def add_material(**f) -> int | None:
         except sqlite3.IntegrityError:
             return None
     mongo.push("material", mid)
+    if str(f.get("status", "")) == "approved":
+        _announce(mid)
     return mid
+
+
+def _announce(mid: int) -> None:
+    try:
+        from fundo import library
+        library.announce_new(mid)
+    except Exception as e:  # noqa: BLE001
+        print(f"[notify] {type(e).__name__}: {str(e)[:100]}")
 
 
 def material(mid: int) -> dict | None:
@@ -308,6 +318,8 @@ def set_material_status(mid: int, status: str) -> None:
     with _lock, _db() as db:
         db.execute("UPDATE materials SET status=? WHERE id=?", (status, int(mid)))
     mongo.push("material", int(mid))
+    if status == "approved":
+        _announce(int(mid))
 
 
 def bump_download(mid: int) -> None:

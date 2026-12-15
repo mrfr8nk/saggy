@@ -12,7 +12,7 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public data: Record<string, any> = {}) { super(message); }
   get limit() { return !!this.data.limit; }
 }
-type Opts = { method?: string; body?: unknown; form?: FormData; admin?: boolean };
+type Opts = { method?: string; body?: unknown; form?: FormData; admin?: boolean; signal?: AbortSignal };
 let onUnauthorized: (admin: boolean) => void = () => {};
 export const setUnauthorizedHandler = (f: (admin: boolean) => void) => { onUnauthorized = f; };
 
@@ -22,8 +22,8 @@ export async function api<T = any>(path: string, o: Opts = {}): Promise<T> {
   let body: BodyInit | undefined;
   if (o.form) body = o.form; else if (o.body !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(o.body); }
   let r: Response;
-  try { r = await fetch(path, { method: o.method ?? (body ? "POST" : "GET"), headers, body }); }
-  catch { throw new ApiError("No connection. Check your internet and try again.", 0); }
+  try { r = await fetch(path, { method: o.method ?? (body ? "POST" : "GET"), headers, body, signal: o.signal }); }
+  catch (e) { if ((e as Error).name === "AbortError") throw new ApiError("Stopped.", 0, { aborted: true }); throw new ApiError("No connection. Check your internet and try again.", 0); }
   let d: any = {}; try { d = await r.json(); } catch { /* not json */ }
   if (r.status === 401 && !path.includes("/auth/") && !path.includes("/admin/login")) onUnauthorized(!!o.admin);
   if (!r.ok) throw new ApiError(d.error || `Something went wrong (${r.status}).`, r.status, d);

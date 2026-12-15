@@ -210,3 +210,42 @@ def reject(mid: int) -> dict | None:
 def label(m: dict) -> str:
     base = " · ".join(x for x in ((m["subject"] if m["category"] != "textbook" else ""), m["year"], m["paper"]) if x) or m["title"] or m["subject"]
     return base[:24]
+
+
+# ---- notifications: "the resource you (or students like you) asked for is now in the library" -----------------------------
+def notify(phone: str, text: str, link: str = "") -> None:
+    key = f"notif:{phone}"
+    items = (store.flag(key, []) or [])[-19:]
+    items.append({"text": text[:240], "ts": int(time.time()), "link": link})
+    store.set_flag(key, items)
+
+
+def personal_notices(phone: str) -> list[dict]:
+    return (store.flag(f"notif:{phone}", []) or [])[-8:]
+
+
+def _words(t: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", str(t).lower()) if w not in _STOP and len(w) > 2}
+
+
+def announce_new(mid: int) -> int:
+    """A material was approved: tell every student with an open request that matches its subject/title (they, and the other students who
+    asked for the same subject, are the ones likely to want it). Each request is closed once the student has been told."""
+    m = store.material(mid)
+    if not m or m.get("status") != "approved":
+        return 0
+    subj, lvl = str(m.get("subject", "")).lower().strip(), store.norm_level(m.get("level", ""))
+    tw = _words(f"{m.get('title', '')} {m.get('subject', '')} {m.get('year', '')}")
+    n = 0
+    for r in store.requests("open", 400):
+        txt = str(r["text"]).lower()
+        rl = store.norm_level(txt) if re.search(r"level|form|grade|primary|igcse", txt) else ""
+        if rl and lvl and rl != lvl:
+            continue
+        if (subj and subj in txt) or len(_words(txt) & tw) >= 2:
+            notify(r["phone"], f"📚 Now in the library: {m.get('title') or m.get('subject')} ({m.get('subject', '')}). You asked for it!", "/app/library")
+            store.close_request(r["id"])
+            n += 1
+            if n >= 150:
+                break
+    return n

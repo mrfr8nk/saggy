@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Blueprint, g, jsonify, request
 
-from fundo import plans, store, study, theme
+from fundo import library, plans, store, study, theme
 from .. import auth
 
 bp = Blueprint("account", __name__, url_prefix="/api")
@@ -113,7 +113,7 @@ def reset():
 @auth.student_required
 def me():
     store.update(g.phone, last_active=time.time())
-    return jsonify(user=profile(g.phone), notices=store.flag("announcements", [])[-5:])
+    return jsonify(user=profile(g.phone), notices=sorted(store.flag("announcements", [])[-5:] + library.personal_notices(g.phone), key=lambda n: n.get("ts", 0)))
 
 
 @bp.put("/me")
@@ -161,3 +161,43 @@ def support():
     if len(t) < 3:
         return jsonify(error="Write your message first."), 400
     return jsonify(ref=store.add_report(g.phone, t))
+
+
+_SUGG_TO = {"/app/chat", "/app/notebook", "/app/project", "/app/mock", "/app/quiz", "/app/library", "/app/image", "/app/voice", "/app/plans"}
+
+
+def _fallback_suggestions(u: dict) -> list[dict]:
+    lv = u.get("level_label") or "your level"
+    return [{"icon": "mock", "title": "Sit a mock exam", "text": f"Practise with real past-paper questions for {lv}.", "to": "/app/mock"},
+            {"icon": "notebook", "title": "Make revision notes", "text": "Pick a topic you find hard and get a clean PDF with worked examples.", "to": "/app/notebook"},
+            {"icon": "quiz", "title": "Quick 5-question quiz", "text": "Five minutes a day builds exam confidence.", "to": "/app/quiz"},
+            {"icon": "library", "title": "Browse past papers", "text": "ZIMSEC and Cambridge papers, notes and textbooks.", "to": "/app/library"}]
+
+
+@bp.get("/suggestions")
+@auth.student_required
+def suggestions():
+    """AI study suggestions for the dashboard: cached per student per day (refresh allowed once a minute), never counted against limits."""
+    key, now = f"sugg:{g.phone}", time.time()
+    c = store.flag(key, None)
+    refresh = request.args.get("refresh") == "1"
+    if c and (not refresh and time.strftime("%Y-%m-%d") == c.get("day") or now - c.get("ts", 0) < 60):
+        return jsonify(items=c["items"], ai=c.get("ai", False))
+    u = store.user(g.phone)
+    items, ai = _fallback_suggestions(u), False
+    try:
+        from fundo import llm
+        sysmsg = ("You are Fundo AI's study coach for Zimbabwean students (ZIMSEC and Cambridge). Reply with ONLY a JSON array of exactly 4 objects: "
+                  '{"icon":"mock|notebook|quiz|chat|library|project|image|voice","title":"max 5 words","text":"one friendly sentence, max 18 words, specific to the student","to":"/app/mock|/app/notebook|/app/quiz|/app/chat|/app/library|/app/project|/app/image|/app/voice"}. '
+                  "Vary the tools. Never invent facts or past-paper content. No markdown.")
+        usr = (f"Student: level {u.get('level_label') or 'unknown'}, grade {u.get('grade') or 'unknown'}, plan {u['plan']}, uploads approved {u['uploads_approved']}. "
+               f"Today is {time.strftime('%A %d %B %Y')} (exam seasons: ZIMSEC Oct-Nov, Cambridge May-June and Oct-Nov).")
+        got = llm.complete_json(sysmsg, usr, fast=True)
+        ok = [{"icon": str(x.get("icon", "chat"))[:12], "title": str(x.get("title", ""))[:48], "text": str(x.get("text", ""))[:140], "to": x.get("to")}
+              for x in (got if isinstance(got, list) else []) if isinstance(x, dict) and x.get("to") in _SUGG_TO and x.get("title")]
+        if len(ok) >= 3:
+            items, ai = ok[:4], True
+    except Exception as e:  # noqa: BLE001
+        print(f"[suggestions] {type(e).__name__}: {str(e)[:100]}")
+    store.set_flag(key, {"day": time.strftime("%Y-%m-%d"), "ts": now, "items": items, "ai": ai})
+    return jsonify(items=items, ai=ai)

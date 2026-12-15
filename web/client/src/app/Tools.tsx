@@ -33,36 +33,7 @@ export function JobRunner({ start, label, children }: { start: () => Promise<{ j
   </div>;
 }
 
-/* ----- chat ----- */
-interface Msg { role: "user" | "assistant"; content: string; error?: boolean }
-let CHAT_MEMORY: Msg[] = [];
-let VOICE_TEXT = "";
-const Bubble = ({ m, onSpeak }: { m: Msg; onSpeak?: () => void }) => m.role === "user" ? <div className="msg u">{m.content}</div> :
-  <div className="msg a" style={m.error ? { color: "var(--danger)" } : undefined}><div dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />{onSpeak && !m.error && <div className="msg-actions"><button className="chip" onClick={onSpeak}>🔊 Read aloud</button><button className="chip" onClick={() => navigator.clipboard?.writeText(m.content)}>Copy</button></div>}</div>;
-export function ChatPage() {
-  const { user, refresh, toast } = useApp(); const [msgs, setMsgs] = useState<Msg[]>(CHAT_MEMORY); const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const end = useRef<HTMLDivElement>(null);
-  const hello: Msg = { role: "assistant", content: `Hi ${(user?.name || "there").split(" ")[0]}! I'm **Fundo AI**. Ask me anything, from homework to websites. 🚀` };
-  const view = msgs.length ? msgs : [hello];
-  useEffect(() => { CHAT_MEMORY = msgs; end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
-  const send = async (t = text) => {
-    t = t.trim(); if (!t || busy) return; setText(""); const next: Msg[] = [...msgs, { role: "user", content: t }]; setMsgs(next); setBusy(true);
-    try { const d = await api<{ reply: string; notice: string }>("/api/chat", { body: { messages: next.filter(m => !m.error).slice(-14) } }); setMsgs([...next, { role: "assistant", content: d.reply }]); if (d.notice) toast(d.notice); refresh().catch(() => {}); }
-    catch (e) { setMsgs([...next, { role: "assistant", content: (e as ApiError).message, error: true }]); }
-    setBusy(false);
-  };
-  return <><PageHead title="Chat with Fundo AI" sub="Ask any question. Maths is shown with proper notation." />
-    <div className="chat"><div className="msgs">{view.map((m, i) => <Bubble key={i} m={m} onSpeak={m.role === "assistant" && i > 0 ? () => { VOICE_TEXT = m.content; navigate("/app/voice"); } : undefined} />)}
-      {busy && <div className="msg a think"><span className="orb" /><span className="shimmer-text">Fundo AI is thinking…</span></div>}<div ref={end} /></div>
-      {msgs.length === 0 && <div className="chips" style={{ marginBottom: 10 }}>{["Explain Newton's laws simply", "Solve 2x² − 5x + 2 = 0", "Summarise photosynthesis for Form 2", "Tips for ZIMSEC Maths Paper 2"].map(c => <button key={c} className="chip" onClick={() => send(c)}>{c}</button>)}</div>}
-      <div className="composer"><textarea rows={1} value={text} placeholder="Message Fundo AI…" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} /><Button onClick={() => send()} disabled={busy} icon="send">Send</Button></div></div></>;
-}
-
 /* ----- simple generators ----- */
-export function ImagePage() {
-  const [p, setP] = useState("");
-  return <><PageHead title="Generate images" sub="Describe a diagram, poster, flyer or illustration." />
-    <Card><JobRunner label="Generate" start={() => api("/api/image", { body: { prompt: p } })}><Field label="What should I draw?"><textarea rows={3} value={p} onChange={e => setP(e.target.value)} placeholder="A colourful diagram of the water cycle for Grade 5" /></Field></JobRunner></Card></>;
-}
 export function ProjectPage() {
   const { user, cfg } = useApp(); const [s, setS] = useState(""); const [t, setT] = useState(""); const grades = (cfg.levels.find(l => l.key === user?.level_type) ?? cfg.levels[1])?.grades ?? []; const [g, setG] = useState(user?.grade || "");
   return <><PageHead title="ZIMSEC project PDF" sub="A full school-based project in 6 stages, written for your level, with a poster." />
@@ -77,12 +48,6 @@ export function NotebookPage() {
       <div className="row"><Field label="Subject"><input value={s} onChange={e => setS(e.target.value)} placeholder="Physics" /></Field><Field label="Topic"><input value={t} onChange={e => setT(e.target.value)} placeholder="Electric circuits" /></Field></div>
       <Field label="Exam board"><Select value={b} onChange={setB} options={["ZIMSEC", "Cambridge"]} /></Field></JobRunner></Card></>;
 }
-export function VoicePage() {
-  const [t, setT] = useState(() => { const v = stripMd(VOICE_TEXT); VOICE_TEXT = ""; return v; });
-  return <><PageHead title="Voice reply" sub="Paste any text (or an answer from chat) and Fundo AI reads it out." />
-    <Card><JobRunner label="Read it to me" start={() => api("/api/speak", { body: { text: t } })}><Field label="Text to read"><textarea rows={6} value={t} onChange={e => setT(e.target.value)} placeholder="Paste text here…" /></Field></JobRunner></Card></>;
-}
-
 /* ----- mock exams ----- */
 interface ExOpts { boards: string[]; levels: Record<string, string[]> }
 export function MockPage() {

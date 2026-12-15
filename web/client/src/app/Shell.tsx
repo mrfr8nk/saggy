@@ -9,7 +9,7 @@ import { waLink } from "../lib/brand";
 export const NAV: { group: string; items: [string, string, string, string][] }[] = [
   { group: "", items: [["/app", "home", "Dashboard", "overview home"]] },
   { group: "Study", items: [["/app/chat", "chat", "Chat", "ask tutor ai"], ["/app/notebook", "notebook", "AI Notebook", "revision notes pdf"], ["/app/project", "project", "Project PDF", "zimsec school based project"], ["/app/mock", "mock", "Mock exams", "exam past paper marking scheme"], ["/app/quiz", "quiz", "Flash quiz", "test questions"], ["/app/library", "library", "Library", "papers books syllabus textbooks"]] },
-  { group: "Create", items: [["/app/image", "image", "Images", "generate poster diagram flyer"], ["/app/voice", "voice", "Voice", "read aloud audio speech"]] },
+  { group: "Create", items: [["/app/image", "image", "Image studio", "generate edit understand poster diagram flyer"], ["/app/voice", "voice", "Audio studio", "read aloud tts transcribe music dub speech call"]] },
   { group: "Account", items: [["/app/plans", "plans", "Plans & payments", "upgrade pay ecocash gift referral"], ["/app/account", "user", "Account", "profile settings school"]] },
 ];
 const TABS = ["/app", "/app/chat", "/app/library", "/app/mock", "/app/account"];
