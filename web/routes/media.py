@@ -99,15 +99,19 @@ def img_generate():
 
     def work(progress):
         progress("🎨 Creating your image…")
-        if caimex.enabled() and model:
-            try:
-                imgs = caimex.image_generate(prompt, model, size, quality, n)
-            except caimex.CaimexError as e:
-                print(f"[caimex] image fallback: {e}")
-                imgs = None
-        else:
-            imgs = None
-        if imgs is None:                                        # key missing / provider error: use the built-in generator
+        imgs = None
+        if caimex.enabled():                                    # a configured provider's errors are shown, never hidden behind the fallback
+            m = model
+            if not m:
+                try:
+                    ms = caimex.models("image")
+                    m = ms[0]["id"] if ms else ""
+                except caimex.CaimexError:
+                    m = ""
+            if not m:
+                raise caimex.CaimexError("No image model is available. Pick one from the list.")
+            imgs = caimex.image_generate(prompt, m, size, quality, n)
+        if imgs is None:                                        # no key at all: use the built-in generator
             p = media.generate_image(prompt)
             return {"files": [{"path": _copy(p), "name": f"fundo-image{p.suffix}", "kind": "image"}]}
         return {"files": [{"path": _save(b, f"image-{i + 1}.{ext}"), "name": f"fundo-image-{i + 1}.{ext}", "kind": "image"} for i, (b, ext) in enumerate(imgs)]}
@@ -193,12 +197,9 @@ def tts():
     def work(progress):
         progress("🎧 Recording the voice…")
         if caimex.enabled():
-            try:
-                b, ct = caimex.speech(text, model, voice, fmt, ins, lang)
-                ext = {"audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/opus": "opus", "audio/aac": "aac", "audio/flac": "flac"}.get(ct, "mp3")
-                return {"files": [{"path": _save(b, f"voice.{ext}"), "name": f"fundo-voice.{ext}", "kind": "audio"}]}
-            except caimex.CaimexError as e:
-                print(f"[caimex] tts fallback: {e}")
+            b, ct = caimex.speech(text, model, voice, fmt, ins, lang)
+            ext = {"audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/opus": "opus", "audio/aac": "aac", "audio/flac": "flac"}.get(ct, "mp3")
+            return {"files": [{"path": _save(b, f"voice.{ext}"), "name": f"fundo-voice.{ext}", "kind": "audio"}]}
         import subprocess
         ogg = media.speak(text)
         out = OUT / f"{uuid.uuid4().hex[:8]}_voice.mp3"

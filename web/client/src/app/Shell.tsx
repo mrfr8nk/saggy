@@ -41,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="main">
       <div className="topbar">
         <button className="icon-btn menu-btn" onClick={() => setDr(true)} aria-label="Open menu"><Icon name="menu" /></button>
-        <button className="cmdk" onClick={() => setK(true)}><Icon name="search" size={16} />Search tools…<kbd>Ctrl K</kbd></button>
+        <button className="cmdk" onClick={() => setK(true)} aria-label="Search tools"><Icon name="search" size={17} /><span className="cmdk-t">Search tools…</span><kbd>Ctrl K</kbd></button>
         <div className="top-r">
           <span className="usage-pill" title="Chats left"><Icon name="bolt" size={15} />{user.unlimited || chatsLeft == null ? "Unlimited" : chatsLeft}<span className="hide-m"> chats left</span></span>
           <button className="icon-btn bell" onClick={() => { setBell(true); markSeen(); }} aria-label="Notices"><Icon name="bell" size={18} />{unread > 0 && <span className="badge">{unread}</span>}</button><ThemeBtn />

@@ -335,3 +335,22 @@ def test_library_request_notifies_student(client):
     assert mid
     n = client.get("/api/me", headers=hdr(tok)).json["notices"]
     assert any("Zebrology" in x["text"] and x.get("link") == "/app/library" for x in n)
+
+
+def test_caimex_base_url_and_errors_not_hidden(client, monkeypatch):
+    from fundo import caimex
+    monkeypatch.setenv("CAIMEX_BASE_URL", "https://api.caimex.ai/v1/")
+    assert caimex.base() == "https://api.caimex.ai"
+    monkeypatch.setenv("CAIMEX_BASE_URL", "https://api.caimex.ai")
+    assert caimex.base() == "https://api.caimex.ai"
+    monkeypatch.setenv("CAIMEX_API_KEY", "sk-or-test")
+
+    def rejected(*a, **k):
+        raise caimex.CaimexError("The media service said (HTTP 400): model not found")
+    monkeypatch.setattr(caimex, "speech", rejected)
+    from fundo import media
+    monkeypatch.setattr(media, "speak", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not fall back when a key is set")))
+    tok = signup(client, "263789990056").json["token"]
+    jid = client.post("/api/ai/audio/speech", headers=hdr(tok), json={"text": "Hello", "model": "x"}).json["job"]
+    j = _wait(client, tok, jid)
+    assert j["status"] == "error" and "HTTP 400" in j["error"]

@@ -35,7 +35,7 @@ function FilePick({ accept, onFile, file, record = false, label }: { accept: str
       {record && (rec ? <Button variant="danger" size="sm" icon="stop" onClick={() => rec.stop()}>Stop recording</Button> : <Button variant="ghost" size="sm" icon="mic" onClick={start}>Record</Button>)}</div>
     {file && url && (file.type.startsWith("image/") ? <img src={url} alt="Selected" className="shot" style={{ maxHeight: 240, justifySelf: "start" }} /> : <audio controls src={url} style={{ width: "100%" }} />)}</div></Field>;
 }
-const NotReady = ({ err }: { err: string }) => err ? <Alert kind="info">{/CAIMEX|switched on/.test(err) ? "The premium media engine is not enabled yet. Images and voice use the built-in engine; the other tools need it switched on by the admin." : err}</Alert> : null;
+const NotReady = ({ err }: { err: string }) => err ? <Alert kind="info">{/not switched on/.test(err) ? "The premium media engine is not enabled yet. Images and voice use the built-in engine; the other tools need it switched on by the admin." : err}</Alert> : null;
 const form = (o: Record<string, string | File | null | undefined>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) if (v) f.append(k, v); return f; };
 
 /* ======================================================= IMAGES */

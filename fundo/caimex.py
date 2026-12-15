@@ -21,7 +21,9 @@ class CaimexError(RuntimeError):
 
 
 def base() -> str:
-    return os.environ.get("CAIMEX_BASE_URL", "https://api.caimex.ai").rstrip("/")
+    """Host only. Accepts https://api.caimex.ai or the OpenAI-style https://api.caimex.ai/v1 (paths below already start with /v1)."""
+    b = (os.environ.get("CAIMEX_BASE_URL") or "https://api.caimex.ai").strip().rstrip("/")
+    return b[:-3] if b.endswith("/v1") else b
 
 
 def enabled() -> bool:
@@ -41,8 +43,9 @@ def model_id(x, default: str = "") -> str:
 
 def _fail(r) -> CaimexError:
     code = r.status_code
+    print(f"[caimex] {r.request.method} {r.request.path_url.split('?')[0]} -> HTTP {code}: {r.text[:300]!r}")      # key is never logged
     if code in (401, 403):
-        return CaimexError("The media service is not configured correctly. Please tell the admin.")
+        return CaimexError(f"The media service rejected the API key (HTTP {code}). Check CAIMEX_API_KEY (it starts with sk-or-) on the server.")
     if code == 429:
         return CaimexError("The media service is busy. Try again in a minute.")
     if code in (400, 404, 422):
@@ -51,8 +54,8 @@ def _fail(r) -> CaimexError:
             m = m.get("message") if isinstance(m, dict) else m
         except Exception:  # noqa: BLE001
             m = None
-        return CaimexError(f"The request was rejected: {str(m)[:160]}" if m else "That model or option is not supported. Pick another one.")
-    return CaimexError("The media service had a problem. Try again shortly.")
+        return CaimexError(f"The media service said (HTTP {code}): {str(m)[:200]}" if m else f"That model or option is not supported (HTTP {code}). Pick another one.")
+    return CaimexError(f"The media service had a problem (HTTP {code}). Try again shortly.")
 
 
 def _call(method: str, path: str, **kw):
