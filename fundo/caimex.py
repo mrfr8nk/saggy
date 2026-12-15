@@ -46,7 +46,7 @@ def _default_tts() -> str:
 
 
 def _default_stt() -> str:
-    return _default("stt", "whisper-large-v3")
+    return _default("stt", "gpt-4o-mini-transcribe")
 
 
 def _h() -> dict:
