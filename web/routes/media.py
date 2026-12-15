@@ -105,11 +105,9 @@ def img_generate():
             if not m:
                 try:
                     ms = caimex.models("image")
-                    m = ms[0]["id"] if ms else ""
+                    m = ms[0]["id"] if ms else "gpt-image-1"
                 except caimex.CaimexError:
-                    m = ""
-            if not m:
-                raise caimex.CaimexError("No image model is available. Pick one from the list.")
+                    m = "gpt-image-1"
             imgs = caimex.image_generate(prompt, m, size, quality, n)
         if imgs is None:                                        # no key at all: use the built-in generator
             p = media.generate_image(prompt)
@@ -134,9 +132,7 @@ def img_edit():
         prompt = _text("prompt", 4000)
         if len(prompt) < 3:
             return jsonify(error="Describe the edit you want."), 400
-        model = caimex.model_id(request.form.get("model"))
-        if not model:
-            return jsonify(error="Choose an image model."), 400
+        model = caimex.model_id(request.form.get("model")) or "gpt-image-1"
         main = _upload("image", tuple(IMG_TYPES))
         refs = [_upload(f"ref{i}", tuple(IMG_TYPES), False) for i in range(3)]
         mask = _upload("mask", ("image/png",), False)
@@ -188,7 +184,7 @@ def tts():
     if len(text) < 2:
         return jsonify(error="Type some text to read out."), 400
     try:
-        model = caimex.model_id(d.get("model"), "auto-tts")
+        model = caimex.model_id(d.get("model"))
         voice = caimex.model_id(d.get("voice")) if d.get("voice") else ""
     except caimex.CaimexError as e:
         return _err(e)
@@ -220,7 +216,7 @@ def stt():
         return bad
     try:
         f = _upload("file", ("audio/", "video/", "application/octet-stream"))
-        r = caimex.transcribe(f, caimex.model_id(request.form.get("model"), "auto-stt"), _text("language", 20), _text("prompt", 300), _text("mode", 10))
+        r = caimex.transcribe(f, caimex.model_id(request.form.get("model")), _text("language", 20), _text("prompt", 300), _text("mode", 10))
     except (caimex.CaimexError, media.MediaError) as e:
         return _err(e)
     plans.consume(g.phone, "voice")

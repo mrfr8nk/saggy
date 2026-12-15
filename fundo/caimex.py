@@ -30,6 +30,25 @@ def enabled() -> bool:
     return bool(os.environ.get("CAIMEX_API_KEY", "").strip())
 
 
+def _default(kind: str, fallback: str) -> str:
+    """First live model of a kind, else a known-good fallback."""
+    try:
+        ms = models(kind)
+        if ms:
+            return ms[0]["id"]
+    except CaimexError:
+        pass
+    return fallback
+
+
+def _default_tts() -> str:
+    return _default("tts", "gpt-4o-mini-tts")
+
+
+def _default_stt() -> str:
+    return _default("stt", "whisper-large-v3")
+
+
 def _h() -> dict:
     return {"Authorization": f"Bearer {os.environ.get('CAIMEX_API_KEY', '').strip()}"}
 
@@ -155,8 +174,9 @@ def image_edit(prompt: str, model: str, images: list[tuple[str, bytes, str]], ma
     return _img_items(_call("POST", "/v1/images/edits", data=data, files=files, timeout=(10, 240)).json())
 
 
-def speech(text: str, model: str = "auto-tts", voice: str = "", fmt: str = "mp3", instructions: str = "", language: str = "") -> tuple[bytes, str]:
-    body = {"model": model_id(model, "auto-tts"), "input": text, "response_format": fmt if fmt in ("mp3", "wav", "opus", "aac", "flac") else "mp3", "stream": False}
+def speech(text: str, model: str = "", voice: str = "", fmt: str = "mp3", instructions: str = "", language: str = "") -> tuple[bytes, str]:
+    m = model_id(model) or _default_tts()
+    body = {"model": m, "input": text, "response_format": fmt if fmt in ("mp3", "wav", "opus", "aac", "flac") else "mp3", "stream": False}
     if voice:
         body["voice"] = model_id(voice)
     if instructions:
@@ -167,8 +187,9 @@ def speech(text: str, model: str = "auto-tts", voice: str = "", fmt: str = "mp3"
     return r.content, r.headers.get("content-type", "audio/mpeg").split(";")[0]
 
 
-def transcribe(file: tuple[str, bytes, str], model: str = "auto-stt", language: str = "", prompt: str = "", mode: str = "") -> dict:
-    data = {"model": model_id(model, "auto-stt")}
+def transcribe(file: tuple[str, bytes, str], model: str = "", language: str = "", prompt: str = "", mode: str = "") -> dict:
+    m = model_id(model) or _default_stt()
+    data = {"model": m}
     for k, v in (("language", language), ("prompt", prompt), ("mode", mode if mode in ("verbatim", "smart") else "")):
         if v:
             data[k] = v[:400]
