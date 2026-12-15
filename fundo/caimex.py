@@ -64,6 +64,12 @@ def _fail(r) -> CaimexError:
     code = r.status_code
     print(f"[caimex] {r.request.method} {r.request.path_url.split('?')[0]} -> HTTP {code}: {r.text[:300]!r}")      # key is never logged
     if code in (401, 403):
+        try:
+            detail = r.json().get("detail") or r.json().get("message")
+        except Exception:  # noqa: BLE001
+            detail = None
+        if detail:
+            return CaimexError(f"The media service said: {str(detail)[:240]}")
         return CaimexError(f"The media service rejected the API key (HTTP {code}). Check CAIMEX_API_KEY (it starts with sk-or-) on the server.")
     if code == 429:
         return CaimexError("The media service is busy. Try again in a minute.")
