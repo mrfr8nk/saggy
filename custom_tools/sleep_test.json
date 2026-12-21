@@ -1,0 +1,12 @@
+{
+  "name": "sleep_test",
+  "description": "TEMP diagnostic: sleep N seconds to find the host tool-call timeout limit.",
+  "parameters": {
+    "properties": {
+      "seconds": {
+        "type": "integer"
+      }
+    },
+    "required": []
+  }
+}

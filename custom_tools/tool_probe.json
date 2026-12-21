@@ -1,0 +1,12 @@
+{
+  "name": "tool_probe",
+  "description": "Diagnostic probe: tests which operation the custom-tool host tolerates (file write, subprocess.run, Popen, Popen-script, Popen+wait). Used to find why the gpt tool fails.",
+  "parameters": {
+    "properties": {
+      "step": {
+        "type": "integer"
+      }
+    },
+    "required": []
+  }
+}

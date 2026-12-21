@@ -113,6 +113,14 @@ The bot refuses to start without `WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID`, `WA_VE
 - **`preview(action=review)`**: screenshots at 390/820/1440 px + automated checks (horizontal overflow, WCAG contrast, tap targets, alt/labels, h1, fonts, JS errors) + a 0-100 score + a critique prompt for the vision model (`analyze_file`). The agent loops fix -> review, max 3 rounds.
 - **Honest limits:** the React template was checked statically (imports vs package.json, tests) but not `npm install`-ed or built where I developed it (no npm access there). First run on your server: ask the bot to build a React site; if `npm install`/`npm run check` reports a version problem, the bot fixes it. The automated score only catches objective issues; taste still comes from the vision critique.
 
+## What's new in v3.1: senior web-design skills
+
+- **3 new skills** the agent loads on UI work: `web-design` (art direction, design tokens, 11 section patterns, motion, accessibility, anti-generic checklist), `react-vite` (Vite + React 19 + TS + Tailwind v4 + TanStack Router/Query/Table/Form, shadcn-style components) and `design-review`.
+- **React Bits** (reactbits.dev, 200+ animated components/backgrounds): skill `react-bits` with the exact component catalog, install command (`npx shadcn@latest add https://reactbits.dev/r/<Name>-TS-TW`), pairing by art direction and performance/accessibility rules. The template ships `components.json` so the CLI works.
+- **`project(new, template=react-vite)`**: a designed editorial starter (tokens in `src/index.css`, Button/Reveal/Section primitives, hero, bento features, work grid fed by TanStack Query with skeleton/error/empty states, process, CTA, contact form with validation, 404, SEO basics, WhatsApp/tel links). Files live in `agent/template_files/react-vite/`.
+- **`preview(action=review)`**: screenshots at 390/820/1440 px + automated checks (horizontal overflow, WCAG contrast, tap targets, alt/labels, h1, fonts, JS errors) + a 0-100 score + a critique prompt for the vision model (`analyze_file`). The agent loops fix -> review, max 3 rounds.
+- **Honest limits:** the React template was checked statically (imports vs package.json, tests) but not `npm install`-ed or built where I developed it (no npm access there). First run on your server: ask the bot to build a React site; if `npm install`/`npm run check` reports a version problem, the bot fixes it. The automated score only catches objective issues; taste still comes from the vision critique.
+
 ## What's new in v3
 
 **Why requests took 2 to 10 minutes, and what changed.** The old loop waited up to 90 s for each model reply and retried
@@ -145,7 +153,7 @@ sub-agents; plus everything from v2 (plan, parallel read-only tools, builder, `/
 
 Tests: `python -m pytest tests -q` (125 tests; the model is scripted, the browser tests run a local site).
 
-# The agent (unchanged from Tela v3.1)
+# Telegram agent bot
 
 Agent loop (Agnes) + Gemini vision, file/web/shell tools, skills, self-made tools, uploads, and an **app builder**.
 
@@ -164,14 +172,19 @@ same folder).
 - `grep` / `glob` for code search; `edit_file` takes several edits atomically; `write_file`/`edit_file` report Python/JSON syntax errors at once.
 - `notes` (persistent, survives `/reset`) and `schedule` (reminders, one-off or recurring agent tasks).
 
-**Builder.** `project` (templates: static, flask, fastapi, express, cli, telegram-bot, whatsapp-bot; git snapshots + safe restore; check; export zip;
+**Builder.** `project` (templates: static, flask, fastapi, express, cli, telegram-bot; git snapshots + safe restore; check; export zip;
 Dockerfile/render.yaml), `process` (dev servers with auto port, logs, stop), `preview` (public https link via cloudflared quick tunnel;
 headless-browser screenshots the agent can inspect and send). Playbook: `skills/builder/SKILL.md`.
 
 Commands: /stop /plan /projects /ps /tasks /notes (plus the old ones).
 
-Tests: `python -m pytest tests -q` (no API keys or Meta account needed; the model is scripted).
+Tests: `python -m pytest tests -q` (no API keys or Telegram needed; the model is scripted).
 
+
+## Run
+1. `cp .env.example .env` and fill `TELEGRAM_TOKEN`, `AGNES_API_KEYS`, `GEMINI_API_KEYS`
+2. `pip install -r requirements.txt`
+3. `python bot.py`
 
 ## CLI tools (ffmpeg, git, curl, ...)
 - Replit: `.replit` already lists them under nix packages (nothing to download at runtime).
@@ -213,7 +226,72 @@ step is a request that re-sends the system prompt + all tool schemas + history. 
   Identical file+question pairs are cached so they are never sent twice. Google counts limits per *project*, so
   extra `GEMINI_API_KEYS` only help if they come from different Google Cloud projects.
 
+## Deploy on Render (recommended: Docker + paid Background Worker + disk)
+1. Push this folder to a Git repo. 2. Render: New > Blueprint > pick the repo (uses `render.yaml`).
+3. Fill the secret env vars when prompted. The disk is mounted at `/data` (`DATA_DIR`): chat memory, workspaces and
+   tools made by the agent survive deploys. Free web services lose all local files when they spin down/redeploy.
+- Docker is used so the CLI tools (ffmpeg, git, curl, poppler, qpdf, tesseract...) are installed, and so the bot can run
+  agent shell commands as an unprivileged user (`SANDBOX_UID`). Without that, a shell command can read the bot's API keys
+  from `/proc/<pid>/environ`. All chats share that one sandbox user.
+## Deploy on a fresh VPS (clone & run)
 
+Everything you need to re-run the *exact* instance is in this repo (it is **private**, so secrets and
+memory are committed on purpose). Fresh box, same result:
 
-## v3 — website
-Fundo AI now has a React + TypeScript website in `web/`, served by the same service as the bot. See [web/README.md](web/README.md). WhatsApp users send **weblink** to get a code for signing up or resetting their password on the site.
+### 1. Prerequisites
+- Ubuntu 22.04+ (Debian 12 works too), `git`, `python3` (3.10+; `python3-venv` optional).
+- Create the service user (the bot was built for `ubuntu`): `sudo useradd -m ubuntu`.
+- CLI tools the agent shells out to (`ffmpeg`, `git`, `curl`, `ffmpeg`/`poppler`/`tesseract` are optional).
+  They are NOT in `requirements.txt` — install what the features you use need.
+
+### 2. Get the code
+```bash
+sudo -u ubuntu git clone https://github.com/mrfr8nk/Sagentic.git /home/ubuntu/sagentic_v2
+sudo -u ubuntu cd /home/ubuntu/sagentic_v2
+```
+
+### 3. Secrets & memory (already in the repo)
+- `.env` is **committed** (private repo). It holds `TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY` /
+  `GEMINI_API_KEYS`, `AGNES_API_KEY(S)`, `ADMIN_*` and the optional `PORT`/`DATA_DIR`/`SUBAGENT_MAX`
+  etc. `settings.py` auto-loads it via `load_dotenv(ROOT/".env")` — no export needed.
+  Edit the values for this VPS if you don't want to reuse the old token/keys.
+- `agent_memory.db` (chat/agent memory) and `gemini_memory.db` (vision cache) are committed at the repo
+  root (`DATA_DIR`, which defaults to the repo root). They restore the bot's "remembered" state.
+- `custom_tools/` (e.g. `cdn_upload.py`, `gpt.py`) is committed too, so the custom tools load on boot.
+
+> If you'd rather start with blank memory, delete `agent_memory.db` before first start; it re-creates on use.
+
+### 4. Dependencies
+```bash
+sudo -u ubuntu python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+Optional external binaries (skip if you don't use those features):
+- `deno` (agent JS tooling) — download to `bin/deno` (it is intentionally *not* committed, 92 MB).
+- `cloudflared` (`webapp/bin/cloudflared`) for the temporary PWA public URL — also not committed.
+
+### 5. Run
+Pick one:
+```bash
+# a) one-shot, self-managed pid
+sudo -u ubuntu /home/ubuntu/sagentic_v2/bot.sh          # start
+sudo -u ubuntu /home/ubuntu/sagentic_v2/bot.sh stop     # stop
+
+# b) self-healing supervisor (restarts on crash, e.g. Telegram 409 clears)
+sudo -u ubuntu /home/ubuntu/sagentic_v2/supervisor.sh
+
+# c) systemd (recommended for a VPS)
+#    units: sagentic.service (runs supervisor.sh) and sagentic-bot.service (runs bot.py directly)
+sudo systemctl enable --now sagentic.service
+```
+The bot binds nothing by default (Telegram is outbound-only). If you also want the Flask PWA web app:
+`python3 webapp/app.py` (reads `PORT`) + `webapp/bin/cloudflared tunnel --url http://127.0.0.1:$PORT`.
+
+### 6. Verify
+- `sudo -u ubuntu tail -f /home/ubuntu/sagentic_v2/bot.log` → look for the "bot started" line.
+- Message the Telegram bot `/start`; memory + custom tools should already be loaded.
+- `systemctl status sagentic.service` if using systemd.
+
+### Rollback / safety notes
+- The repo tags a `pre-v3.1 snapshot` commit (`7a702e4`) — `git checkout 7a702e4` restores the older tree.
+- `.env` and the memory DBs are the only "live" state; back those two up separately for instant restore.

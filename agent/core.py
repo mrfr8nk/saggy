@@ -15,7 +15,8 @@ from agent.prompt import build_system_prompt, now_str
 from agent.tools import PARALLEL_SAFE, execute, schemas, schemas_for
 from context import current_chat_id, current_group, current_thread_id, current_user_id
 from settings import (AGNES_API_KEYS, AGNES_BASE_URL, AGNES_FAST_MODEL, AGNES_MODEL, AGNES_ROUTER, MAX_PARALLEL_TOOLS,
-                      MAX_STEPS, MAX_TOOL_CHARS, MAX_TURN_SECONDS, AGENT_STREAM, MODEL_IDLE_TIMEOUT, MODEL_STEP_BUDGET)
+                      MAX_STEPS, MAX_TOOL_CHARS, MAX_TURN_SECONDS, AGENT_STREAM, MODEL_IDLE_TIMEOUT, MODEL_STEP_BUDGET,
+                      AGENT_MAX_CONTINUES, AGENT_MAX_NUDGES)
 
 _pool: KeyPool | None = None
 _clients: dict[str, OpenAI] = {}
@@ -23,12 +24,11 @@ _pool_lock = threading.Lock()
 _chat_locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
 _locks_guard = threading.Lock()
 DEFAULT_429_COOLDOWN = 30     # seconds, when the API gives no Retry-After
-MAX_WAIT_FOR_KEY = 20         # if every key is cooling for less than this, wait instead of failing
+MAX_WAIT_FOR_KEY = 240        # if every key is cooling for less than this, wait instead of failing (rotate + retry)
 ROUTER_ENABLED = AGNES_ROUTER and bool(AGNES_FAST_MODEL)
 ROUTER_RETRY_AFTER = 600      # if the fast model errors, stop probing it for this many seconds
 STATS = {"fast": 0, "escalated": 0, "full": 0, "tool_calls": 0, "parallel_batches": 0}
 _pool_exec = ThreadPoolExecutor(max_workers=MAX_PARALLEL_TOOLS, thread_name_prefix="tool")
-MAX_NUDGES = 2
 _fast_off_until = 0.0
 _STREAM = {"ok": AGENT_STREAM}   # flips to False if the provider rejects stream=True
 
@@ -86,7 +86,7 @@ def _assemble(stream) -> SimpleNamespace:
     return SimpleNamespace(content="".join(content) or None, tool_calls=tool_calls or None)
 
 
-def _call_model(messages: list[dict], tools: list[dict] | None, model: str | None = None, patient: bool = True):
+def _call_model(messages: list[dict], tools: list[dict] | None, model: str | None = None, patient: bool = True, on_event=None):
     """One chat completion with key rotation: 429 -> cool that key down and use the next one,
     401/403 -> disable that key, 5xx/network -> short pause and retry (next key).
     patient=False (cheap probes): never sleep or retry on errors, just rotate on 429/401 and raise otherwise.
@@ -105,10 +105,15 @@ def _call_model(messages: list[dict], tools: list[dict] | None, model: str | Non
             index, key = pool.acquire()
         except AllKeysUnavailable as e:
             if e.wait is None:
-                raise RuntimeError("Every API key was rejected. Check AGNES_API_KEYS.") from last
-            if not patient or e.wait > MAX_WAIT_FOR_KEY:
+                raise RuntimeError("Every API key was rejected (invalid/expired). Check AGNES_API_KEYS.") from last
+            if not patient:
                 raise RuntimeError(f"All API keys are rate limited; try again in about {int(e.wait)}s.") from last
-            time.sleep(e.wait + 0.2)
+            # pool-wide rate limit: rotate through the keys and wait until one comes back, then keep going
+            wait = min(e.wait, MAX_WAIT_FOR_KEY)
+            print(f"[model] all keys cooling (~{int(e.wait)}s, {pool.status()}); rotating and waiting {wait:.0f}s")
+            if on_event:
+                on_event(f"🔄 All API keys are rate limited — rotating keys and waiting {wait:.0f}s to keep going…")
+            time.sleep(wait + 0.5)
             continue
         use_stream = _STREAM["ok"] and patient
         try:
@@ -255,6 +260,12 @@ def _context_block() -> str:
     return "\n\n".join(parts)
 
 
+def _retryable(e) -> bool:
+    s = str(e).lower()
+    return isinstance(e, RuntimeError) and any(
+        k in s for k in ("rate limited", "model unreachable", "in time", "all api keys", "all keys"))
+
+
 def agent(query: str, chat_id, display_name: str | None = None, on_event=None, route: bool = True, user_id=None,
           group_title: str | None = None, thread_id=None) -> str:
     """Run one user turn to completion. Thread-safe; turns for the same chat are serialised.
@@ -279,57 +290,73 @@ def agent(query: str, chat_id, display_name: str | None = None, on_event=None, r
             history = router.compact(history)
             turn_text = new[0]["content"][:4000]
             seen: dict = {}
-            healed = False
-            nudges, t0 = 0, time.monotonic()
-            try:
-                for _ in range(MAX_STEPS):
-                    if cancel.is_set(chat_id):
-                        reply = "🛑 Stopped. Say 'continue' to pick up where I left off."
+            reply, cont, saved = None, 0, 0
+            t0, nudges = time.monotonic(), 0
+            while True:
+                if cont:  # auto-continue: the previous segment hit the time/step budget; the job carries on here
+                    t0, nudges = time.monotonic(), 0
+                    msg = f"⏱ Auto-continue ({cont}/{AGENT_MAX_CONTINUES}) — job not finished yet, resuming…"
+                    print(f"[agent] {msg}")
+                    if on_event:
+                        on_event(msg)
+                step_cap = False
+                try:
+                    for _ in range(MAX_STEPS):
+                        if cancel.is_set(chat_id):
+                            reply = "🛑 Stopped. Say 'continue' to pick up where I left off."
+                            new.append({"role": "assistant", "content": reply})
+                            break
+                        if time.monotonic() - t0 > MAX_TURN_SECONDS:
+                            step_cap = True
+                            break  # segment time budget: outer loop auto-resumes the job
+                        system = build_system_prompt()
+                        ctx = _context_block()
+                        msgs = [{"role": "system", "content": system + ("\n\n" + ctx if ctx else "")}] \
+                            + history + router.compact_turn(new)
+                        recent = {tc["function"]["name"] for m in (history + new)[-16:] for tc in (m.get("tool_calls") or [])}
+                        msg = _call_model(msgs, schemas_for(turn_text, recent), on_event=on_event)  # re-read every step: picks up freshly created tools
+                        new.append(_as_dict(msg))
+                        if not msg.tool_calls:
+                            left = state.unfinished() if any(k.startswith('update_plan') for k in seen) else []  # only plans made this turn
+                            if left and nudges < AGENT_MAX_NUDGES and not cancel.is_set(chat_id):
+                                nudges += 1  # don't let it stop with its own plan half done
+                                new.append({"role": "user", "content": "[system] Your plan still has unfinished items: "
+                                            + "; ".join(t["text"] for t in left[:6]) + ". Keep working, or call update_plan to mark "
+                                            "them done/skipped (and tell the user why), then give your final reply."})
+                                continue
+                            reply = (msg.content or "").strip() or "✅ Done."
+                            break
+                        new.extend(_run_tools(msg.tool_calls, on_event, seen))
+                    else:
+                        step_cap = True   # per-segment step budget: outer loop auto-resumes the job
+                    if reply is not None:
+                        break
+                    if not step_cap:
+                        break
+                    if cont >= AGENT_MAX_CONTINUES:
+                        reply = "⏱ I hit my limit for this run. Say 'continue' and I'll finish it."
                         new.append({"role": "assistant", "content": reply})
                         break
-                    if time.monotonic() - t0 > MAX_TURN_SECONDS:
-                        reply = "⏱ I ran out of time for one message. Progress is saved; say 'continue' and I'll carry on."
-                        new.append({"role": "assistant", "content": reply})
-                        break
-                    system = build_system_prompt()
-                    ctx = _context_block()
-                    msgs = [{"role": "system", "content": system + ("\n\n" + ctx if ctx else "")}] \
-                        + history + router.compact_turn(new)
-                    recent = {tc["function"]["name"] for m in (history + new)[-16:] for tc in (m.get("tool_calls") or [])}
-                    try:
-                        msg = _call_model(msgs, schemas_for(turn_text, recent))  # re-read every step: picks up freshly created tools
-                    except Exception as e:
-                        if not healed and _is_bad_request(e):
-                            # The stored conversation itself is unacceptable to the API. Drop it (files and notes stay) and
-                            # redo this turn from the user's message, so nobody has to /reset by hand.
-                            print(f"[core] 400 from model, healing chat {chat_id}: {str(e)[:160]}")
-                            healed = True
-                            memory.clear(chat_id)
-                            history, new = [], new[:1]
-                            continue
-                        raise
-                    new.append(_as_dict(msg))
-                    if not msg.tool_calls:
-                        left = state.unfinished() if any(k.startswith('update_plan') for k in seen) else []  # only plans made this turn
-                        if left and nudges < MAX_NUDGES and not cancel.is_set(chat_id):
-                            nudges += 1  # don't let it stop with its own plan half done
-                            new.append({"role": "user", "content": "[system] Your plan still has unfinished items: "
-                                        + "; ".join(t["text"] for t in left[:6]) + ". Keep working, or call update_plan to mark "
-                                        "them done/skipped (and tell the user why), then give your final reply."})
-                            continue
-                        reply = (msg.content or "").strip() or "✅ Done."
-                        break
-                    new.extend(_run_tools(msg.tool_calls, on_event, seen))
-                else:
-                    reply = "I hit my step limit before finishing. Say 'continue' and I'll pick up where I left off."
+                    cont += 1
+                except Exception as e:
+                    if _retryable(e) and cont < AGENT_MAX_CONTINUES:
+                        cont += 1
+                        wait = min(60, 3 * cont)
+                        print(f"[agent] model error, auto-retrying ({cont}/{AGENT_MAX_CONTINUES}): {e}")
+                        if on_event:
+                            on_event(f"⚠️ Model error ({str(e)[:120]}) — retrying automatically in {wait}s…")
+                        time.sleep(wait)
+                        continue
+                    reply = f"⚠️ I couldn't complete that: {e}"
+                    if new and new[-1].get("role") == "assistant" and new[-1].get("tool_calls"):
+                        new.pop()
                     new.append({"role": "assistant", "content": reply})
-            except Exception as e:
-                reply = f"⚠️ I couldn't complete that: {e}"
-                if new[-1].get("role") == "assistant" and new[-1].get("tool_calls"):
-                    new.pop()
-                new.append({"role": "assistant", "content": reply})
-            finally:
-                memory.append_many(chat_id, new)
+                finally:
+                    if len(new) > saved:  # persist incrementally so auto-continue never duplicates history
+                        memory.append_many(chat_id, new[saved:])
+                        saved = len(new)
+                if reply is not None:  # finished (or a fatal, non-retryable error) — stop auto-continuing
+                    break
             return reply
     finally:
         for var, tok in tokens:

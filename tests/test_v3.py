@@ -108,7 +108,7 @@ def test_access_persists_across_restart(owner_setup):
 def _prompt_for(monkeypatch, chat, **kw):
     seen = []
 
-    def fake(messages, tools_, model=None, patient=True):
+    def fake(messages, tools_, model=None, patient=True, **kw):
         seen.append(messages[0]["content"])
         return NS(content="ok", tool_calls=None)
     monkeypatch.setattr(core, "_call_model", fake)
@@ -287,7 +287,7 @@ def test_ask_user_timeout_means_no(monkeypatch, chat):
 
 # ------------------------------------------------------------------ sub-agents
 def test_delegate_runs_in_parallel_and_restricts_tools(monkeypatch, chat):
-    def fake(messages, tools_, model=None, patient=True):
+    def fake(messages, tools_, model=None, patient=True, **kw):
         time.sleep(0.5)
         goal = messages[1]["content"]
         if len(messages) == 2:                                           # first step: use a tool
@@ -310,7 +310,7 @@ def test_subagent_shell_is_isolated(monkeypatch, chat):
     sh("mkdir -p main_dir && cd main_dir")                               # main agent's persistent shell is in main_dir
     seen = {}
 
-    def fake(messages, tools_, model=None, patient=True):
+    def fake(messages, tools_, model=None, patient=True, **kw):
         if len(messages) == 2:
             return NS(content=None, tool_calls=[NS(id="t", function=NS(name="shell", arguments=json.dumps({"command": "pwd; export LEAK=1"})))])
         seen["pwd"] = json.loads(messages[-1]["content"])["output"]

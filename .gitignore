@@ -1,13 +1,31 @@
-.env
-*.db
-workspace/*
-!workspace/.gitkeep
-custom_tools/*
-!custom_tools/.gitkeep
-__pycache__/
-web/client/nodeenv/
-screenshots/
-run_screenshots.py
-shot.py
+# ===== Sagentic .gitignore =====
+# Goal: commit the FULL running source + secrets (.env) + memory DBs,
+# but NOT big external binaries, per-chat workspaces, logs, caches or venvs.
+# NOTE: the repo is PRIVATE, so committing .env + memory on purpose is safe.
+
+# Python caches
 __pycache__/
 *.pyc
+
+# Runtime logs & pid files (regenerated every start/restart)
+# NB: a leading '*' does NOT match a leading dot, so list the dotted pids explicitly.
+*.log
+*.pid
+.bot.pid
+.sup.pid
+
+# Per-chat agent workspaces (can grow to many GB) — keep the marker
+workspace/*
+!workspace/.gitkeep
+
+# Virtual envs (regenerable via requirements.txt)
+.venv/
+
+# Large external binaries & generated build artifacts
+bin/deno
+webapp/bin/cloudflared
+webapp/apk/build/
+webapp/apk/gen/
+
+# -- Secrets (.env) and memory DBs (agent_memory.db, gemini_memory.db) are
+# -- TRACKED on purpose so a fresh VPS can clone-and-run. Do NOT add them here.

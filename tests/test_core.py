@@ -20,7 +20,7 @@ class Script:
     def __init__(self, steps):
         self.steps, self.seen = list(steps), []
 
-    def __call__(self, messages, tools, model=None, patient=True):
+    def __call__(self, messages, tools, model=None, patient=True, **kw):
         self.seen.append(messages)
         return self.steps.pop(0)
 
@@ -114,7 +114,7 @@ def test_repeat_call_warning(monkeypatch, chat):
 
 
 def test_cancel_stops_turn(monkeypatch, chat):
-    def fake(messages, tools, model=None, patient=True):
+    def fake(messages, tools, model=None, patient=True, **kw):
         cancel.request(chat)                                   # user hits /stop during the step
         return msg(calls=[call("shell", command="echo x")])
     monkeypatch.setattr(core, "_call_model", fake)
@@ -145,8 +145,17 @@ def test_truncation_keeps_head_and_tail():
 
 def test_step_limit(monkeypatch, chat):
     monkeypatch.setattr(core, "MAX_STEPS", 3)
+    monkeypatch.setattr(core, "AGENT_MAX_CONTINUES", 0)   # no auto-continue in this test
     reply, _ = run(monkeypatch, chat, [msg(calls=[call("shell", command=f"echo {i}")]) for i in range(5)])
-    assert "step limit" in reply
+    assert "limit" in reply
+
+
+def test_step_limit_auto_continues(monkeypatch, chat):
+    # with auto-continue on, hitting the per-segment step budget resumes the job instead of stopping
+    monkeypatch.setattr(core, "MAX_STEPS", 2)
+    reply, s = run(monkeypatch, chat, [msg(calls=[call("shell", command="echo 1")]), msg("final answer")])
+    assert "final answer" in reply
+    assert len(s.seen) == 2   # two model calls across one auto-continued segment
 
 
 def test_notes_and_project_reach_the_prompt(monkeypatch, chat):

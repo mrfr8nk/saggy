@@ -28,8 +28,8 @@ def run(args: dict) -> dict:
     quality = args.get("quality", "480p")
     filename = args.get("filename")
 
-    workspace_root = os.path.join(os.getcwd(), "..", "..", "..", "..", "workspace")
-    upload_dir = os.path.join(workspace_root, "uploads")
+    # Write inside the process's own cwd (sandbox root), not above it.
+    upload_dir = os.path.join(os.getcwd(), "tool_downloads")
     os.makedirs(upload_dir, exist_ok=True)
 
     if not yt_url:

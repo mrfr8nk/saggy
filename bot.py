@@ -191,9 +191,34 @@ class WhatsAppBot:
             ok = False
         if ok:
             return False
-        if time.time() - self._notified.get(m.chat_id, 0) > 3600:          # one polite refusal per hour, never a loop
-            self._notified[m.chat_id] = time.time()
-            self.lanes.now(lambda: self.reply(m.chat_id, "Sorry, this assistant is private."))
+        return not ALLOWED_GROUPS or str(message.chat.id) in ALLOWED_GROUPS
+
+    def addressed(self, message, text: str | None) -> tuple[bool, str]:
+        """Private chats: always. Groups: mention/all, or owner-only when GROUP_MODE=owner."""
+        text = text or ""
+        if not self.is_group(message):
+            return True, text
+        if not self.group_allowed(message):
+            return False, text
+        if GROUP_MODE == "owner":
+            # groups: reply ONLY to the owner's messages, ignore everyone else
+            uid = getattr(getattr(message, "from_user", None), "id", None)
+            if uid is not None and access.is_owner(uid):
+                return True, text
+            return False, text
+        if GROUP_MODE == "all":
+            return True, text
+        if self._mention and self._mention.search(text):
+            return True, self._mention.sub("", text).strip() or "(mentioned you)"
+        rt = getattr(message, "reply_to_message", None)
+        if rt is not None and getattr(rt, "from_user", None) is not None and rt.from_user.id == self.bot_id:
+            return True, text
+        return False, text
+
+    def command_is_for_me(self, message) -> bool:
+        head = (message.text or "").split()[0] if message.text else ""
+        if "@" in head and self.username:
+            return head.split("@", 1)[1].lower() == self.username
         return True
 
     # ---- sending ---------------------------------------------------------------------------------------------------

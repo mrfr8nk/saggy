@@ -67,7 +67,7 @@ MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "40"))        # model calls per use
 MAX_HISTORY = int(os.getenv("AGENT_MAX_HISTORY", "120"))    # messages reloaded per turn
 MAX_TOOL_CHARS = int(os.getenv("AGENT_MAX_TOOL_CHARS", "6000"))
 MAX_CUSTOM_TOOLS = 50
-MAX_TURN_SECONDS = int(os.getenv("AGENT_MAX_SECONDS", "600"))    # wall-clock budget for one user turn (then it checkpoints; "continue" resumes)
+MAX_TURN_SECONDS = int(os.getenv("AGENT_MAX_SECONDS", "1800"))    # wall-clock budget per resume segment; when it expires the agent auto-continues (up to AGENT_MAX_CONTINUES times) instead of stopping
 
 # Model latency: stream responses so a stalled generation is detected after MODEL_IDLE_TIMEOUT seconds of silence
 # (before: one 90 s wait x up to 4 retries = 6+ minutes for a single stuck step). One step may never exceed MODEL_STEP_BUDGET.
@@ -75,6 +75,8 @@ AGENT_STREAM = os.getenv("AGENT_STREAM", "1") == "1"
 MODEL_IDLE_TIMEOUT = int(os.getenv("MODEL_IDLE_TIMEOUT", "35"))
 MODEL_STEP_BUDGET = int(os.getenv("MODEL_STEP_BUDGET", "100"))
 SUBAGENT_MAX = int(os.getenv("SUBAGENT_MAX", "4"))                # parallel sub-agents in one delegate call
+AGENT_MAX_CONTINUES = int(os.getenv("AGENT_MAX_CONTINUES", "3"))   # auto-resumes when the time/step budget expires mid-job
+AGENT_MAX_NUDGES = int(os.getenv("AGENT_MAX_NUDGES", "5"))         # [system] nudges before the turn may end
 
 # Who is the owner (may use /mode unrestricted). OWNER_IDS="123,456"; falls back to "admins" in config.json.
 def _config_admins() -> list[str]:
@@ -84,6 +86,8 @@ def _config_admins() -> list[str]:
     except (OSError, ValueError):
         return []
 
+# Groups: "mention" (answer when @mentioned / replied to / commanded), "all" (answer every message), "owner" (answer ONLY the owner's messages, ignore everyone else), "off" (ignore groups)
+GROUP_MODE = os.getenv("GROUP_MODE", "mention").lower()
 BROWSER_IDLE_SECONDS = int(os.getenv("BROWSER_IDLE_SECONDS", "600"))
 MAX_PARALLEL_TOOLS = int(os.getenv("AGENT_PARALLEL_TOOLS", "6"))  # read-only tool calls run concurrently
 

@@ -1,0 +1,39 @@
+{
+  "name": "gpt",
+  "description": "Ask ChatGPT on chatgpt.com in guest mode (no account needed). Launches a headless-browser job in the background via /usr/bin/python3 + Playwright. Persists the browser session (gpt_session.json) so repeat runs skip cookie banners and load faster, and can continue an existing conversation via conversation_id. Non-blocking: call with mode='launch' (default) to start, then mode='poll' + job to fetch the result. Args: prompt (required for launch), wait_seconds (launch, default 80), conversation_id (continue a thread), job (poll), include_raw (embed full events).",
+  "parameters": {
+    "properties": {
+      "include_raw": {
+        "description": "Embed full raw events in the poll result",
+        "type": "boolean"
+      },
+      "job": {
+        "description": "Job id to poll (poll mode; optional - defaults to last launched job)",
+        "type": "string"
+      },
+      "mode": {
+        "description": "'launch' (default) or 'poll'",
+        "type": "string"
+      },
+      "prompt": {
+        "description": "Prompt to send to ChatGPT (launch mode)",
+        "type": "string"
+      },
+      "smoke": {
+        "description": "Internal fast self-check; not a real query",
+        "type": "boolean"
+      },
+      "wait_seconds": {
+        "description": "Max seconds the background job waits for the stream (launch, default 80)",
+        "type": "integer"
+      },
+      "conversation_id": {
+        "description": "Continue an existing ChatGPT conversation (pass from a previous result)",
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  }
+}
