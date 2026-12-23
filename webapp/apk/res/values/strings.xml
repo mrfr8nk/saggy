@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sagentic</string>
+    <string name="server_url_hint">Enter your Sagentic server URL</string>
+    <string name="connect">Connect</string>
+    <string name="loading">Loading Sagentic…</string>
+    <string name="load_failed">Couldn\'t reach the server. Check the URL and your internet connection.</string>
+    <string name="retry">Retry</string>
+</resources>

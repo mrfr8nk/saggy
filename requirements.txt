@@ -1,0 +1,34 @@
+# Core: everything the bot needs to run and to do its usual jobs. `requirements-extra.txt` is optional.
+pytelegrambotapi
+telegramify-markdown
+python-dotenv
+requests
+httpx
+openai
+google-genai
+beautifulsoup4
+lxml
+pyyaml
+python-dateutil
+pytz
+psutil
+playwright
+pytest
+
+# documents and images (pdf / docx / pptx / xlsx skills, charts)
+pypdf
+pdfplumber
+pymupdf
+pdf2image
+reportlab
+python-docx
+python-pptx
+openpyxl
+Pillow
+numpy
+pandas
+matplotlib
+qrcode[pil]
+gTTS
+yt-dlp
+flask

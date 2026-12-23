@@ -1,0 +1,31 @@
+# Optional heavy libraries the agent MAY want when building things for you. The installer adds them in the background.
+# (the agent can also `pip install --user` anything itself, per chat)
+scipy
+sympy
+xlsxwriter
+python-barcode
+imageio
+moviepy
+mutagen
+fastapi
+uvicorn
+gunicorn
+starlette
+flask-cors
+flask-limiter
+aiohttp
+websockets
+pydantic
+orjson
+sqlalchemy
+aiosqlite
+APScheduler
+schedule
+arrow
+cryptography
+bcrypt
+PyJWT
+email-validator
+py7zr
+rarfile
+python-multipart

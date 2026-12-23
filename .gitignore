@@ -1,0 +1,35 @@
+# ===== Sagentic (public repo): NEVER commit secrets or chat data =====
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+access.json
+mcp.json
+*.jks
+*.keystore
+*.pem
+*.key
+
+# runtime state
+workspace/*
+!workspace/.gitkeep
+custom_tools/*
+!custom_tools/.gitkeep
+*.log
+*.pid
+tunnel.url
+webapp/webapp.json
+webapp/bin/
+webapp/apk/build/
+webapp/apk/gen/
+
+# generated / local
+bin/ffmpeg
+bin/deno
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.pytest_cache/
